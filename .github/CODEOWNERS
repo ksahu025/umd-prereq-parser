@@ -1,0 +1,39 @@
+# Madhur: madhur2003   Monark: MonarkDixit   Dhruv: dhruvdubey3123
+# Keegan: kmsanctis    Kshitij: ksahu025
+# The last matching line wins, so the specific paths go below the general ones.
+
+*                                   @madhur2003
+
+/configs/                           @dhruvdubey3123
+/scripts/smoke_test.py              @dhruvdubey3123
+/src/prereq/llm/                    @dhruvdubey3123
+
+/src/prereq/baseline/               @MonarkDixit
+/docs/baseline_notes.md             @MonarkDixit
+
+/src/prereq/prereq.lark             @kmsanctis
+/src/prereq/dsl.py                  @kmsanctis
+/tools/                             @kmsanctis
+/data/gold/                         @kmsanctis
+/docs/annotation_guidelines.md      @kmsanctis
+/docs/schema.md                     @kmsanctis
+/docs/agreement.md                  @kmsanctis
+
+/src/prereq/data/                   @ksahu025
+/src/prereq/executor.py             @ksahu025
+/data/catalog/                      @ksahu025
+/data/interim/                      @ksahu025
+/data/interim/hard_cases.jsonl      @MonarkDixit
+/data/gold/splits.json              @ksahu025
+/app/                               @ksahu025
+/docs/scrape_policy.md              @ksahu025
+/docs/dataset_card.md               @ksahu025
+
+/docs/models.md                     @dhruvdubey3123
+/docs/run_matrix.md                 @dhruvdubey3123
+
+/src/prereq/eval/                   @madhur2003
+/experiments/results/               @madhur2003
+/report/                            @madhur2003
+/docs/error_taxonomy.md             @madhur2003
+/docs/offline_run.md                @madhur2003

@@ -1,0 +1,20 @@
+# Raw scrape output, model adapters and tracking logs live in Drive, not git.
+data/raw/
+adapters/
+wandb/
+*.safetensors
+*.bin
+*.pt
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

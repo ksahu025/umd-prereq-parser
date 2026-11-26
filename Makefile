@@ -1,0 +1,35 @@
+PY ?= python
+
+.PHONY: smoke test lint fmt check-splits data baseline llm eval demo all
+
+# Run this before every pull request.
+smoke: lint test check-splits
+	$(PY) -m prereq.eval.score --pred tests/fixtures/mini_pred.jsonl \
+		--gold tests/fixtures/mini_gold.jsonl \
+		--universe tests/fixtures/mini_courses.jsonl --by bucket
+
+test:
+	pytest -q
+
+lint:
+	ruff check .
+
+fmt:
+	ruff format .
+
+# Fails if data/gold/splits.json exists and its test-set hash does not match the test ids.
+check-splits:
+	$(PY) -m prereq.eval.splits_hash data/gold/splits.json
+
+# Each owner wires their target up when their module lands.
+data baseline llm demo:
+	@echo "make $@ is not wired up yet. Its owner adds it when the module lands."
+
+# Scores every file in experiments/preds/ and writes runs.csv, curve.csv and by_group.csv.
+eval:
+	@test -f data/gold/gold_v1.jsonl || { echo "data/gold/gold_v1.jsonl does not exist yet, skipping eval"; exit 0; }; \
+	$(PY) -m prereq.eval.curve --preds experiments/preds --gold data/gold/gold_v1.jsonl \
+		--split test --universe data/catalog/courses.jsonl --splits data/gold/splits.json \
+		--by bucket dept heldout --out experiments/results
+
+all: data baseline llm eval

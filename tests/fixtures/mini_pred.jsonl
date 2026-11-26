@@ -1,0 +1,5 @@
+{"id": "S0001", "system": "regex", "model": "rules_v0", "n_train": 0, "seed": 0, "pred": "AND(COURSE(CMSC216,C-), COURSE(CMSC250,C-))", "valid": true}
+{"id": "S0002", "system": "regex", "model": "rules_v0", "n_train": 0, "seed": 0, "pred": "AND(PERMISSION(DEPT), COURSE(CMSC351,C-), COURSE(CMSC330,C-))", "valid": true}
+{"id": "S0003", "system": "regex", "model": "rules_v0", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(CMSC131,C-), COURSE(MATH140,C-)), AND(OTHER(EXAM), COURSE(MATH140,C-)))", "valid": true}
+{"id": "S0004", "system": "regex", "model": "rules_v0", "n_train": 0, "seed": 0, "pred": "AND(COURSE(CMSC330), COURSE(CMSC351), NOF(1, COURSE(MATH240), COURSE(MATH341), COURSE(MATH461), COURSE(ENEE290)))", "valid": true}
+{"id": "S0005", "system": "regex", "model": "rules_v0", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(CMSC330), COURSE(CMSC351)), NOF(2, WILD(MATH,400,499))", "valid": false}
