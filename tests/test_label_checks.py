@@ -48,6 +48,19 @@ def test_warnings(text, formula, expected):
     assert any(expected in w for w in check_label(text, formula)), check_label(text, formula)
 
 
+@pytest.mark.parametrize("text", [
+    "Minimum of C- in CMSC216.",
+    "Minimum of a C- from (CMSC216).",
+    "Minimum grade of C- or better in CMSC216.",
+])  # fmt: skip
+def test_grade_wordings_the_catalog_uses(text):
+    assert check_label(text, C216) == []
+
+
+def test_minimum_of_a_course_is_not_a_grade():
+    assert check_label("A minimum of a course in CMSC216.", "COURSE(CMSC216)") == []
+
+
 def test_none_formula_is_a_parse_failure():
     assert check_label("CMSC216.", None) == ["formula does not parse"]
 
