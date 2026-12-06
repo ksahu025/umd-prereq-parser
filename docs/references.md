@@ -24,6 +24,7 @@ Used as libraries, not copied. Versions are pinned in `pyproject.toml`.
 | SymPy | https://www.sympy.org | `src/prereq/eval/equiv.py` |
 | Outlines | https://github.com/dottxt-ai/outlines | `src/prereq/llm/` |
 | Lark | https://github.com/lark-parser/lark | `src/prereq/dsl.py` |
+| Requests, Beautiful Soup | https://requests.readthedocs.io, https://www.crummy.com/software/BeautifulSoup/ | `src/prereq/data/scrape.py`, `src/prereq/data/extract.py` |
 | PEFT, TRL, Transformers, Accelerate, Datasets | https://huggingface.co | `src/prereq/llm/` |
 
 ## Code and text copied or adapted
