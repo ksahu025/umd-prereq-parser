@@ -21,7 +21,9 @@ from prereq.eval._dsl import dsl
 from prereq.eval.score import course_codes
 
 CODE = re.compile(r"\b([A-Z]{4})\s?(\d{3}[A-Z]?)\b")
-GRADE = re.compile(r"\bgrade of ([A-D][+-]?)", re.IGNORECASE)
+GRADE = re.compile(
+    r"\b(?i:grade|minimum|min\.?)\s+(?:(?i:of)\s+)?(?:(?i:a)\s+)?([A-D][+-]?)(?![A-Za-z0-9])"
+)
 LEVEL = re.compile(r"\b(\d)00[- ]level\b|\bor higher\b|\band above\b", re.IGNORECASE)
 
 
