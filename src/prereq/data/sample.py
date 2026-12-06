@@ -1,10 +1,10 @@
 """sentences_v0.jsonl -> sentences_v1.jsonl + splits.json.
 
-    python -m prereq.data.sample --heldout BMGT,ECON,PSYC,CHEM [--seed 0]
+    python -m prereq.data.sample --heldout CHEM,BIOE,ENAE,ECON [--seed 0]
 
-Rules (handoff, Kshitij's section): mask course codes as <C>, group by template, at most 5 per
-template, each template in one split only. Test = 120 from seen departments + 20 from each of 4
-held out departments. Training pool = 400, of which 80 are dev. Mix is about 30/40/30 easy/medium/hard.
+Rules (handoff, Kshitij's section): mask course codes as <C> (and ignore case and punctuation),
+group by template, at most 5 per template, each template in one split only. Test = 120 from seen departments + 20 from each of 4
+held out departments. Training pool = up to 400 (whatever is left), of which 80 are dev. Mix is about 30/40/30 easy/medium/hard.
 The rule baseline was developed on every sentence of its departments (CMSC, MATH, STAT, ENEE,
 PHYS) and on data/interim/hard_cases.jsonl, so no template from those ever goes to test. Monark and Dhruv only label training pool sentences, so neither sees test.
 """
@@ -25,7 +25,7 @@ HARD = Path("data/interim/hard_cases.jsonl")
 V1 = Path("data/interim/sentences_v1.jsonl")
 SPLITS = Path("data/gold/splits.json")
 
-CODE = re.compile(r"\b[A-Z]{4}\d{3}[A-Z]?\b")
+CODE = re.compile(r"\b[A-Z]{4} ?\d{3}[A-Z]?\b")  # the catalog sometimes writes "PHYS 274"
 CAP = 5
 MIX = {"easy": 0.3, "medium": 0.4, "hard": 0.3}
 N_TEST_SEEN, N_PER_HELDOUT, N_POOL, N_DEV = 120, 20, 400, 80
@@ -41,7 +41,9 @@ MEDIUM_RE = re.compile(
 
 
 def template(text):
-    return clean_text(CODE.sub("<C>", text))
+    """Text with codes masked, case and punctuation ignored, so near twins share a template."""
+    t = re.sub(r"[\s,;.:]+", " ", clean_text(CODE.sub("<C>", text)))
+    return t.strip().lower().replace("<c>", "<C>")
 
 
 def bucket(text):

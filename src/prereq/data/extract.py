@@ -22,7 +22,9 @@ NEXT_LABEL = (
     r"Jointly offered with|Repeatable to|Recommended|Additional Information|Also offered as"
 )
 PREREQ = re.compile(
-    rf"Prerequisites?:\s*(.*?)\s*(?=(?:{NEXT_LABEL}):|$)", re.IGNORECASE | re.DOTALL
+    # The catalog sometimes writes the cross listing labels without a colon, or as "w ith".
+    rf"Prerequisites?:\s*(.*?)\s*(?=(?:{NEXT_LABEL}):|Cross-listed with\b|Jointly offered w ?ith\b|$)",
+    re.IGNORECASE | re.DOTALL,
 )
 
 

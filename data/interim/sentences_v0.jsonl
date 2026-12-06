@@ -11,7 +11,7 @@
 {"course": "AOSC424", "dept": "AOSC", "text": "1 course with a minimum grade of C- from (PHYS171, PHYS161, MATH141); or permission of instructor"}
 {"course": "AOSC431", "dept": "AOSC", "text": "1 course with a minimum grade of C- from (PHYS171, PHYS161, MATH141)"}
 {"course": "AOSC432", "dept": "AOSC", "text": "AOSC431"}
-{"course": "AOSC433", "dept": "AOSC", "text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department. Cross-listed with CHEM433"}
+{"course": "AOSC433", "dept": "AOSC", "text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department"}
 {"course": "AOSC434", "dept": "AOSC", "text": "CHEM131 and MATH241; or permission of instructor"}
 {"course": "AOSC436", "dept": "AOSC", "text": "MATH120 or MATH140; or must have completed MATH220. And (GEOL100 or GEOL120); and GEOL322. And CHEM131 and CHEM132; or (CHEM135 and CHEM136)"}
 {"course": "AOSC437", "dept": "AOSC", "text": "MATH115 or MATH140; and (GEOL100 or GEOL120); and (CHEM131 or CHEM135); and (CHEM132 or CHEM136)"}
@@ -196,7 +196,7 @@
 {"course": "BSCI401", "dept": "BSCI", "text": "Minimum grade of C- in BSCI160 and (BSCI180 or BSCI161) and CHEM237 or both CHEM231 and CHEM232"}
 {"course": "BSCI403", "dept": "BSCI", "text": "Minimum grade of C- in BSCI207, NEUR306, or BSCI353"}
 {"course": "BSCI404", "dept": "BSCI", "text": "BSCI331 or BSCI330"}
-{"course": "BSCI405", "dept": "BSCI", "text": "Minimum grade of C- in BSCI222; and 1 course with a minimum grade of C- from (MATH131, MATH136, MATH141). Jointly offered w ith BIOL709"}
+{"course": "BSCI405", "dept": "BSCI", "text": "Minimum grade of C- in BSCI222; and 1 course with a minimum grade of C- from (MATH131, MATH136, MATH141)"}
 {"course": "BSCI406", "dept": "BSCI", "text": "Minimum grade of C- in BSCI330 or (BSCI331 and BSCI332)"}
 {"course": "BSCI407", "dept": "BSCI", "text": "Minimum grade of C- in BSCI222"}
 {"course": "BSCI410", "dept": "BSCI", "text": "BSCI222. And must have completed CHEM233; or (CHEM231 and CHEM232)"}
@@ -296,7 +296,7 @@
 {"course": "CHEM401", "dept": "CHEM", "text": "CHEM276 or CHEM271; and (CHEM247 or CHEM241)"}
 {"course": "CHEM403", "dept": "CHEM", "text": "Must have completed one year of college chemistry and one year of college physics"}
 {"course": "CHEM425", "dept": "CHEM", "text": "CHEM272 and CHEM271; or (CHEM276 and CHEM277)"}
-{"course": "CHEM433", "dept": "CHEM", "text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department. Cross-listed with AOSC433"}
+{"course": "CHEM433", "dept": "CHEM", "text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department"}
 {"course": "CHEM434", "dept": "CHEM", "text": "CHEM131 and MATH241; or permission of instructor"}
 {"course": "CHEM441", "dept": "CHEM", "text": "Must have completed or be concurrently enrolled in CHEM480 or CHEM481; and 1 course with a minimum grade of C- from (CHEM241, CHEM247)"}
 {"course": "CHEM460", "dept": "CHEM", "text": "Must have completed CHEM243; or CHEM247; or (CHEM241 and CHEM242)"}
@@ -686,7 +686,7 @@
 {"course": "ENST360", "dept": "ENST", "text": "BSCI160 and (BSCI180 or BSCI161)"}
 {"course": "ENST405", "dept": "ENST", "text": "MATH140 or MATH120"}
 {"course": "ENST410", "dept": "ENST", "text": "ENST360 or BSCI361; or permission of instructor"}
-{"course": "ENST411", "dept": "ENST", "text": "ENST200; or students who have taken courses with comparable content may contact the department. Jointly offered with ENS T611"}
+{"course": "ENST411", "dept": "ENST", "text": "ENST200; or students who have taken courses with comparable content may contact the department"}
 {"course": "ENST414", "dept": "ENST", "text": "Must have completed or be concurrently enrolled in ENST200"}
 {"course": "ENST415", "dept": "ENST", "text": "CHEM131; and PHYS121 must be completed or in progress; or permission of AGNR-Environmental Science & Technology department"}
 {"course": "ENST417", "dept": "ENST", "text": "ENST200; and (MATH113 or MATH115)"}

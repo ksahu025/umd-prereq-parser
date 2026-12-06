@@ -18,7 +18,7 @@
 {"code": "AOSC424", "dept": "AOSC", "title": "Remote Sensing of the Atmosphere and Ocean", "credits": "3", "prereq_text": "1 course with a minimum grade of C- from (PHYS171, PHYS161, MATH141); or permission of instructor"}
 {"code": "AOSC431", "dept": "AOSC", "title": "Atmospheric Thermodynamics", "credits": "3", "prereq_text": "1 course with a minimum grade of C- from (PHYS171, PHYS161, MATH141)"}
 {"code": "AOSC432", "dept": "AOSC", "title": "Dynamics of the Atmosphere and Ocean", "credits": "3", "prereq_text": "AOSC431"}
-{"code": "AOSC433", "dept": "AOSC", "title": "Atmospheric Chemistry and Climate", "credits": "3", "prereq_text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department. Cross-listed with CHEM433"}
+{"code": "AOSC433", "dept": "AOSC", "title": "Atmospheric Chemistry and Climate", "credits": "3", "prereq_text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department"}
 {"code": "AOSC434", "dept": "AOSC", "title": "Air Pollution and Environmental Justice", "credits": "3", "prereq_text": "CHEM131 and MATH241; or permission of instructor"}
 {"code": "AOSC436", "dept": "AOSC", "title": "Principles of Biogeochemistry", "credits": "3", "prereq_text": "MATH120 or MATH140; or must have completed MATH220. And (GEOL100 or GEOL120); and GEOL322. And CHEM131 and CHEM132; or (CHEM135 and CHEM136)"}
 {"code": "AOSC437", "dept": "AOSC", "title": "Global Climate Change: Past and Present", "credits": "3", "prereq_text": "MATH115 or MATH140; and (GEOL100 or GEOL120); and (CHEM131 or CHEM135); and (CHEM132 or CHEM136)"}
@@ -301,7 +301,7 @@
 {"code": "BSCI401", "dept": "BSCI", "title": "Animal Communication", "credits": "3", "prereq_text": "Minimum grade of C- in BSCI160 and (BSCI180 or BSCI161) and CHEM237 or both CHEM231 and CHEM232"}
 {"code": "BSCI403", "dept": "BSCI", "title": "Biology of Vision", "credits": "3", "prereq_text": "Minimum grade of C- in BSCI207, NEUR306, or BSCI353"}
 {"code": "BSCI404", "dept": "BSCI", "title": "Cell Biology from a Biophysical Perspective", "credits": "3", "prereq_text": "BSCI331 or BSCI330"}
-{"code": "BSCI405", "dept": "BSCI", "title": "Population and Evolutionary Genetics", "credits": "3", "prereq_text": "Minimum grade of C- in BSCI222; and 1 course with a minimum grade of C- from (MATH131, MATH136, MATH141). Jointly offered w ith BIOL709"}
+{"code": "BSCI405", "dept": "BSCI", "title": "Population and Evolutionary Genetics", "credits": "3", "prereq_text": "Minimum grade of C- in BSCI222; and 1 course with a minimum grade of C- from (MATH131, MATH136, MATH141)"}
 {"code": "BSCI406", "dept": "BSCI", "title": "Membranes and Biological Interfaces", "credits": "3", "prereq_text": "Minimum grade of C- in BSCI330 or (BSCI331 and BSCI332)"}
 {"code": "BSCI407", "dept": "BSCI", "title": "Behavioral Genetics", "credits": "3", "prereq_text": "Minimum grade of C- in BSCI222"}
 {"code": "BSCI410", "dept": "BSCI", "title": "Molecular Genetics", "credits": "3", "prereq_text": "BSCI222. And must have completed CHEM233; or (CHEM231 and CHEM232)"}
@@ -426,7 +426,7 @@
 {"code": "CHEM401", "dept": "CHEM", "title": "Inorganic Chemistry", "credits": "3", "prereq_text": "CHEM276 or CHEM271; and (CHEM247 or CHEM241)"}
 {"code": "CHEM403", "dept": "CHEM", "title": "Radiochemistry", "credits": "3", "prereq_text": "Must have completed one year of college chemistry and one year of college physics"}
 {"code": "CHEM425", "dept": "CHEM", "title": "Instrumental Methods of Analysis", "credits": "4", "prereq_text": "CHEM272 and CHEM271; or (CHEM276 and CHEM277)"}
-{"code": "CHEM433", "dept": "CHEM", "title": "Atmospheric Chemistry and Climate", "credits": "3", "prereq_text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department. Cross-listed with AOSC433"}
+{"code": "CHEM433", "dept": "CHEM", "title": "Atmospheric Chemistry and Climate", "credits": "3", "prereq_text": "CHEM131, CHEM135, or CHEM146. And MATH241; or permission of CMNS-Atmospheric & Oceanic Science department; or permission of CMNS-Chemistry & Biochemistry department"}
 {"code": "CHEM434", "dept": "CHEM", "title": "Air Pollution and Environmental Justice", "credits": "3", "prereq_text": "CHEM131 and MATH241; or permission of instructor"}
 {"code": "CHEM441", "dept": "CHEM", "title": "Advanced Organic Chemistry", "credits": "3", "prereq_text": "Must have completed or be concurrently enrolled in CHEM480 or CHEM481; and 1 course with a minimum grade of C- from (CHEM241, CHEM247)"}
 {"code": "CHEM460", "dept": "CHEM", "title": "Structure Determination Using Spectroscopic Methods", "credits": "3", "prereq_text": "Must have completed CHEM243; or CHEM247; or (CHEM241 and CHEM242)"}
@@ -943,7 +943,7 @@
 {"code": "ENST404", "dept": "ENST", "title": "Ecological and Natural Resources Ethics", "credits": "3", "prereq_text": null}
 {"code": "ENST405", "dept": "ENST", "title": "Energy and Environment", "credits": "3", "prereq_text": "MATH140 or MATH120"}
 {"code": "ENST410", "dept": "ENST", "title": "Ecosystem Services: An Integrated Analysis", "credits": "3", "prereq_text": "ENST360 or BSCI361; or permission of instructor"}
-{"code": "ENST411", "dept": "ENST", "title": "Principles of Soil Fertility", "credits": "3", "prereq_text": "ENST200; or students who have taken courses with comparable content may contact the department. Jointly offered with ENS T611"}
+{"code": "ENST411", "dept": "ENST", "title": "Principles of Soil Fertility", "credits": "3", "prereq_text": "ENST200; or students who have taken courses with comparable content may contact the department"}
 {"code": "ENST414", "dept": "ENST", "title": "Soil Morphology, Genesis and Classification", "credits": "4", "prereq_text": "Must have completed or be concurrently enrolled in ENST200"}
 {"code": "ENST415", "dept": "ENST", "title": "Renewable Energy", "credits": "3", "prereq_text": "CHEM131; and PHYS121 must be completed or in progress; or permission of AGNR-Environmental Science & Technology department"}
 {"code": "ENST417", "dept": "ENST", "title": "Soil Hydrology and Physics", "credits": "3", "prereq_text": "ENST200; and (MATH113 or MATH115)"}
