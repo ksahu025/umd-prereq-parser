@@ -21,8 +21,14 @@ fmt:
 check-splits:
 	$(PY) -m prereq.eval.splits_hash data/gold/splits.json
 
+# Rebuilds courses.jsonl, sentences_v0/v1 and splits.json from the raw pages in data/raw/catalog/
+# (Drive). The seed is fixed, so the same pages give the same splits and the same test hash.
+data:
+	$(PY) -m prereq.data.extract
+	$(PY) -m prereq.data.sample --heldout CHEM,BIOE,ENAE,ECON
+
 # Each owner wires their target up when their module lands.
-data baseline llm demo:
+baseline llm demo:
 	@echo "make $@ is not wired up yet. Its owner adds it when the module lands."
 
 # Scores every file in experiments/preds/ (runs.csv, curve.csv, by_group.csv), then writes the
