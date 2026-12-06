@@ -85,6 +85,21 @@ def test_exam_spans():
     ]
 
 
+def test_satisfactory_performance_exam_span():
+    tokens = tokenize("satisfactory performance on the department's placement exam")
+    assert tokens == [
+        ("EXAM", None, "satisfactory performance on the department's placement exam")
+    ]
+
+
+def test_trailing_grade_span():
+    tokens = tokenize("MATH115 with a C- or better")
+    assert [(token.kind, token.value, token.text) for token in tokens] == [
+        ("COURSE", "MATH115", "MATH115"),
+        ("GRADE", "C-", "with a C- or better"),
+    ]
+
+
 def test_program_span_swallows_nested_parentheses():
     tokens = tokenize(PROGRAM)
     programs = [token for token in tokens if token.kind == "PROGRAM"]

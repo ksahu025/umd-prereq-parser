@@ -22,8 +22,9 @@ _PROGRAM_RE = re.compile(
     re.IGNORECASE,
 )
 _EXAM_RE = re.compile(
-    r"(?:must have earned )?(?:a )?(?:satisfactory )?score\b.*?\b"
-    r"(?:exam|examination)\b",
+    r"(?:(?:must have earned )?(?:a )?(?:satisfactory )?score\b.*?\b"
+    r"(?:exam|examination)\b|satisfactory performance on\b.*?\b"
+    r"(?:exam|examination)\b)",
     re.IGNORECASE,
 )
 _PERMISSION_INSTR_RE = re.compile(
@@ -47,6 +48,10 @@ _CONC_RE = re.compile(
 _GRADE_RE = re.compile(
     r"(?:a )?(?:minimum )?grade(?: of)? ([A-D][+-]?)"
     r"(?: or better| or higher)?(?=\s|[;,.)]|$)",
+    re.IGNORECASE,
+)
+_TRAILING_GRADE_RE = re.compile(
+    r"with a ([A-D][+-]?) or (?:better|higher)\b",
     re.IGNORECASE,
 )
 _LEVEL_RE = re.compile(r"(\d)00-level\b", re.IGNORECASE)
@@ -120,6 +125,12 @@ def tokenize(text: str) -> list[Token]:
         match = _CONC_RE.match(source, position)
         if match:
             tokens.append(Token("CONC", None, match.group(0)))
+            position = match.end()
+            continue
+
+        match = _TRAILING_GRADE_RE.match(source, position)
+        if match:
+            tokens.append(Token("GRADE", match.group(1).upper(), match.group(0)))
             position = match.end()
             continue
 
