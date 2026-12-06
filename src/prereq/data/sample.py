@@ -2,7 +2,7 @@
 
     python -m prereq.data.sample --heldout CHEM,BIOE,ENAE,ECON [--seed 0]
 
-Rules (handoff, Kshitij's section): mask course codes as <C> (ignoring case, brackets and punctuation),
+Rules (handoff, Kshitij's section): mask course codes as <C> (ignoring case and every character but letters, digits, + and -),
 group by template, at most 5 per template, each template in one split only. Test = 120 from seen departments + 20 from each of 4
 held out departments. Training pool = up to 400 (whatever is left), of which 80 are dev. Mix is about 30/40/30 easy/medium/hard.
 The rule baseline was developed on every sentence of its departments (CMSC, MATH, STAT, ENEE,
@@ -41,7 +41,7 @@ MEDIUM_RE = re.compile(
 
 
 def template(text):
-    """Text with codes masked and case, brackets and punctuation ignored, so near twins match."""
+    """Codes masked; case and every character but letters, digits, + and - ignored."""
     t = re.sub(r"[^\w<>+-]+", " ", clean_text(CODE.sub("<C>", text)))  # keeps C+ and C- grades
     return t.strip().lower().replace("<c>", "<C>")
 
