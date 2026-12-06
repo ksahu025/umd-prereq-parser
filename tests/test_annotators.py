@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from prereq.eval.agreement import compare, main, summarize
+from prereq.eval.annotators import compare, main, summarize
 from prereq.eval.score import read_jsonl
 from prereq.eval.universe import SimpleUniverse
 

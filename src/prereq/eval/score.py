@@ -8,8 +8,9 @@ Per gold row it records whether the prediction is a valid formula, whether it ma
 after canonicalization (exact), whether it means the same thing as the gold (equiv), and which
 course codes it got right. The summary reports each rate with a Wilson 95% interval for equiv.
 
-A gold row with no prediction counts as invalid and wrong. Transcript agreement is not here
-yet: it needs Kshitij's executor, and it will be added next to this as agreement.py.
+A gold row with no prediction counts as invalid and wrong. With --transcripts N it also
+reports transcript agreement (agreement.py): the share of N random students on whom the
+predicted and gold formulas give the same answer.
 """
 
 from __future__ import annotations
@@ -22,16 +23,17 @@ import sys
 from pathlib import Path
 
 from prereq.eval._dsl import USING_STUB, dsl
+from prereq.eval.agreement import transcript_agreement
 from prereq.eval.equiv import equivalent
 from prereq.eval.universe import SimpleUniverse
 
 ROW_FIELDS = [
     "id", "split", "bucket", "dept", "heldout", "system", "model", "n_train", "seed",
-    "has_pred", "valid", "exact", "equiv", "undecided", "code_tp", "code_fp", "code_fn",
+    "has_pred", "valid", "exact", "equiv", "undecided", "agree", "code_tp", "code_fp", "code_fn",
 ]  # fmt: skip
 SUMMARY_FIELDS = [
     "group", "value", "n", "has_pred", "valid", "exact", "equiv", "equiv_lo", "equiv_hi",
-    "undecided", "code_precision", "code_recall",
+    "undecided", "agree", "code_precision", "code_recall",
 ]  # fmt: skip
 
 
@@ -83,10 +85,14 @@ def _heldout_label(gold_row, heldout):
     return "heldout" if gold_row.get("dept") in heldout else "seen"
 
 
-def score_rows(preds, golds, universe=None, timeout=10.0, use_equiv=True, heldout=None):
+def score_rows(preds, golds, universe=None, timeout=10.0, use_equiv=True, heldout=None,
+               transcripts=0, always_sample=False):  # fmt: skip
     """One result dict per gold row. `preds` maps id -> prediction record.
 
     `heldout` is a set of departments the model never trained on, or None.
+    `transcripts` is how many random transcripts to draw per sentence for the agreement score,
+    0 for none. Predictions already proved equivalent score 1 without sampling, unless
+    `always_sample` is set, which the tests use to cross-check the two metrics.
     """
     out = []
     for g in golds:
@@ -101,6 +107,15 @@ def score_rows(preds, golds, universe=None, timeout=10.0, use_equiv=True, heldou
             undecided = equiv is None
         elif use_equiv:
             equiv = False
+        agree = None
+        if transcripts:
+            if not valid:
+                agree = 0.0
+            elif equiv is True and not always_sample:
+                agree = 1.0
+            else:
+                result = transcript_agreement(g["gold"], pred, universe, transcripts, g["id"])
+                agree = result["agree"]
         gold_codes = _codes(g["gold"])
         pred_codes = _codes(pred) if valid else set()
         meta = p or {}
@@ -119,6 +134,7 @@ def score_rows(preds, golds, universe=None, timeout=10.0, use_equiv=True, heldou
             "exact": bool(exact),
             "equiv": equiv,
             "undecided": undecided,
+            "agree": agree,
             "code_tp": len(gold_codes & pred_codes),
             "code_fp": len(pred_codes - gold_codes),
             "code_fn": len(gold_codes - pred_codes),
@@ -138,6 +154,7 @@ def summarize_group(rows, group, value):
     fp = sum(r["code_fp"] for r in rows)
     fn = sum(r["code_fn"] for r in rows)
     scored = any(r["equiv"] is not None for r in rows)
+    agrees = [r["agree"] for r in rows if r["agree"] is not None]
     return {
         "group": group,
         "value": value,
@@ -149,6 +166,7 @@ def summarize_group(rows, group, value):
         "equiv_lo": lo if scored else math.nan,
         "equiv_hi": hi if scored else math.nan,
         "undecided": sum(r["undecided"] for r in rows),
+        "agree": sum(agrees) / len(agrees) if agrees else math.nan,
         "code_precision": _rate(tp, tp + fp),
         "code_recall": _rate(tp, tp + fn),
     }
@@ -170,7 +188,8 @@ def _fmt(x):
 
 def format_table(summary):
     header = [
-        "group", "value", "n", "valid", "exact", "equiv", "95% CI", "undecided", "code P", "code R",
+        "group", "value", "n", "valid", "exact", "equiv", "95% CI", "undecided", "agree",
+        "code P", "code R",
     ]  # fmt: skip
     lines = [header]
     for s in summary:
@@ -180,7 +199,7 @@ def format_table(summary):
             ci = f"{100 * s['equiv_lo']:.0f}-{100 * s['equiv_hi']:.0f}%"
         lines.append([
             s["group"], str(s["value"]), str(s["n"]), _fmt(s["valid"]), _fmt(s["exact"]),
-            _fmt(s["equiv"]), ci, str(s["undecided"]), _fmt(s["code_precision"]),
+            _fmt(s["equiv"]), ci, str(s["undecided"]), _fmt(s["agree"]), _fmt(s["code_precision"]),
             _fmt(s["code_recall"]),
         ])  # fmt: skip
     widths = [max(len(row[i]) for row in lines) for i in range(len(header))]
@@ -201,7 +220,7 @@ def _write_csv(path, fields, rows):
 
 
 def run(pred, gold, split=None, universe=None, by=(), use_equiv=True, timeout=10.0, out=None,
-        heldout=None):
+        heldout=None, transcripts=0, always_sample=False):  # fmt: skip
     """Score and return (per-row results, summary rows). Writes CSVs when `out` is given."""
     pred_rows = read_jsonl(pred)
     seen = {}
@@ -215,7 +234,7 @@ def run(pred, gold, split=None, universe=None, by=(), use_equiv=True, timeout=10
     if not golds:
         raise ValueError(f"no gold rows to score (split={split!r})")
     uni = SimpleUniverse.from_jsonl(universe) if universe else None
-    rows = score_rows(seen, golds, uni, timeout, use_equiv, heldout)
+    rows = score_rows(seen, golds, uni, timeout, use_equiv, heldout, transcripts, always_sample)
     summary = summarize(rows, by)
     if out:
         out = Path(out)
@@ -236,6 +255,10 @@ def main(argv=None):
                     help="add a summary row per value of each field")  # fmt: skip
     ap.add_argument("--no-equiv", action="store_true", help="skip the equivalence check")
     ap.add_argument("--timeout", type=float, default=10.0, help="seconds per equivalence check")
+    ap.add_argument("--transcripts", type=int, default=0,
+                    help="random transcripts per sentence for agreement, 0 to skip")  # fmt: skip
+    ap.add_argument("--sample-equivalent", action="store_true",
+                    help="sample transcripts even where equivalence is already proved")  # fmt: skip
     args = ap.parse_args(argv)
 
     heldout = None
@@ -248,7 +271,8 @@ def main(argv=None):
               file=sys.stderr)  # fmt: skip
     rows, summary = run(
         args.pred, args.gold, args.split, args.universe, args.by,
-        not args.no_equiv, args.timeout, args.out, heldout,
+        not args.no_equiv, args.timeout, args.out, heldout, args.transcripts,
+        args.sample_equivalent,
     )  # fmt: skip
     first = next((r for r in rows if r["system"]), {})
     label = " ".join(f"{k}={first.get(k, '')}" for k in ("system", "model", "n_train", "seed"))
