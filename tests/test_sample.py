@@ -58,6 +58,10 @@ def test_template_and_bucket():
     semicolon = template("PSYC100; or permission of instructor")
     assert semicolon == template("PSYC100 or permission of instructor")
     assert template("PHYS 274 and MATH141") == "<C> and <C>"
+    assert template("Minimum grade of C- in (BSCI222 or HLSC322)") == template(
+        "Minimum grade of C- in STAT400 or STAT410"
+    )
+    assert template("C+ in MATH140") != template("C- in MATH140")
     assert bucket("CMSC131.") == "easy"
     assert bucket("Minimum grade of C- in CMSC250 and CMSC216.") == "medium"
     assert bucket("Must have completed MATH115 or higher.") == "hard"

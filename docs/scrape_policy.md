@@ -35,8 +35,8 @@ Dec 6, 2026, 26 departments, one request each (log: `data/raw/scrape_log.csv`):
 * The 12 candidates from the handoff: CMSC, MATH, STAT, ENEE, PHYS, BMGT, INST, AMSC, BSCI, CHEM, ECON, PSYC.
 * 14 more: ENES, ENME, ENAE, ENCE, CHBE, BIOE, ENMA, BCHM, ASTR, AOSC, GEOL, NFSC, KNES, ENST.
 
-Why 14 more: the 12 candidates gave 602 sentences, only 373 usable after removing duplicates and
+Why 14 more: the 12 candidates gave 602 sentences, only 372 usable after removing duplicates and
 capping each template at 5. The rule baseline was developed on every sentence of CMSC, MATH,
-STAT, ENEE and PHYS, so none of their templates may enter test, which left 172 test
+STAT, ENEE and PHYS, so none of their templates may enter test, which left 163 test
 eligible sentences. The extra departments, which the baseline never saw, bring the usable total
-to 606 and make a clean 200 sentence test set possible.
+to 593 and make a clean 200 sentence test set possible.
