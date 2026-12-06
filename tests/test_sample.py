@@ -108,3 +108,19 @@ def test_heldout_cannot_be_a_baseline_dept():
 
     with pytest.raises(ValueError):
         sample(fake_v0(), [], ["CMSC", "ECON", "PSYC", "CHEM"], baseline_depts=BASELINE)
+
+
+def test_shared_text_follows_every_department_it_appears_under():
+    # The kept copy of a shared text is the first course; its other departments must still count.
+    base_twin = "Zeta clause in AMSC101 or AMSC102"  # also under CMSC, which the baseline saw
+    heldout_twin = "Omega clause in INST101 and INST102"  # also under BMGT, a held out department
+    v0 = fake_v0() + [
+        {"course": "AMSC499", "dept": "AMSC", "text": base_twin},
+        {"course": "CMSC499", "dept": "CMSC", "text": base_twin},
+        {"course": "INST499", "dept": "INST", "text": heldout_twin},
+        {"course": "BMGT499", "dept": "BMGT", "text": heldout_twin},
+    ]
+    for seed in range(10):
+        rows = {r["text"]: r for r in sample(v0, [], HELDOUT, seed, baseline_depts=BASELINE)[0]}
+        assert rows.get(base_twin, {}).get("split") != "test"
+        assert rows.get(heldout_twin, {}).get("split") in (None, "test")

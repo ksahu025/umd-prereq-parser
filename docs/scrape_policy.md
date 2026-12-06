@@ -37,6 +37,6 @@ Dec 6, 2026, 26 departments, one request each (log: `data/raw/scrape_log.csv`):
 
 Why 14 more: the 12 candidates gave 602 sentences, only 373 usable after removing duplicates and
 capping each template at 5. The rule baseline was developed on every sentence of CMSC, MATH,
-STAT, ENEE and PHYS, so none of their templates may enter test, which left about 177 test
+STAT, ENEE and PHYS, so none of their templates may enter test, which left 172 test
 eligible sentences. The extra departments, which the baseline never saw, bring the usable total
 to 606 and make a clean 200 sentence test set possible.

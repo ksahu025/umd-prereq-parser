@@ -30,7 +30,7 @@ CAP = 5
 MIX = {"easy": 0.3, "medium": 0.4, "hard": 0.3}
 N_TEST_SEEN, N_PER_HELDOUT, N_POOL, N_DEV = 120, 20, 400, 80
 
-# shortcut: keyword heuristic for buckets; annotators can correct a row's bucket while labelling
+# shortcut: keyword heuristic for buckets, copied unchanged into gold; let annotators edit it if it matters
 HARD_RE = re.compile(
     r"\(|\bfrom\b|level|or higher|exam|\bAP\b|score|\b(?:two|three|four|\d) courses?\b",
     re.IGNORECASE,
@@ -89,6 +89,9 @@ def sample(sentences, hard_texts, heldout, seed=0, baseline_depts=()):
     uniq = {}
     for s in sentences:
         uniq.setdefault(s["text"], s)  # the same line on two courses is one sentence
+    depts = defaultdict(set)  # every department a text appears under, not just the kept copy's
+    for s in sentences:
+        depts[s["text"]].add(s["dept"])
     sents = [
         {**s, "template": template(s["text"]), "bucket": bucket(s["text"])} for s in uniq.values()
     ]
@@ -97,14 +100,14 @@ def sample(sentences, hard_texts, heldout, seed=0, baseline_depts=()):
     if set(heldout) & set(baseline_depts):
         raise ValueError("a held out department is one the rule baseline was developed on")
     forced = {template(t) for t in hard_texts}
-    forced |= {s["template"] for s in sents if s["dept"] in baseline_depts}
+    forced |= {s["template"] for s in sents if depts[s["text"]] & set(baseline_depts)}
 
     test, used = [], set(forced)
     for dept in heldout:
         got = _draw(_groups(sents, lambda s, d=dept: s["dept"] == d, used), N_PER_HELDOUT, rng)
         test += got
         used |= {s["template"] for s in got}
-    seen = [s for s in sents if s["dept"] not in heldout]
+    seen = [s for s in sents if not depts[s["text"]] & set(heldout)]
     got = _draw(_groups(seen, lambda s: True, used), N_TEST_SEEN, rng)
     test += got
     used |= {s["template"] for s in got}
@@ -161,6 +164,9 @@ def sample(sentences, hard_texts, heldout, seed=0, baseline_depts=()):
     t_pool = {r["template"] for r in rows if r["split"] != "test"}
     assert not t_test & t_pool, "a template is in both test and the training pool"
     assert not t_test & forced, "a template the baseline saw reached test"
+    assert not any(depts[r["text"]] & set(heldout) for r in rows if r["split"] != "test"), (
+        "a sentence from a held out department is in the training pool"
+    )
     assert not {r["dept"] for r in rows if r["split"] != "test"} & set(heldout), (
         "held out dept in training"
     )
