@@ -1,0 +1,24 @@
+# System 3: LoRA fine-tune, free generation. Train with prereq.llm.train_lora, predict with
+# prereq.llm.run --system lora --adapter adapters/{model}__n{N}__s{seed}
+system: lora
+labels: gold
+max_new_tokens: 160
+batch_size: 8
+dtype: auto
+
+train:
+  sizes: [50, 100, 200, 259]
+  seeds: [0, 1, 2]
+  epochs: 5
+  min_steps: 60              # small sizes still get this many optimizer steps
+  lr: 2.0e-4
+  batch_size: 4
+  grad_accum: 2
+  max_len: 384
+  warmup_ratio: 0.05
+  weight_decay: 0.0
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  out_dir: adapters

@@ -1,0 +1,22 @@
+# Models for the LLM systems. The key is the name used in predictions filenames
+# ({system}__{model}__n{N}__s{seed}__{split}.jsonl), so it must not contain "__".
+# hf_id is downloaded once (online), then everything runs offline from the HF cache, or from
+# local_dir if you set it. See docs/models.md.
+
+qwen2.5-coder-1.5b:
+  hf_id: Qwen/Qwen2.5-Coder-1.5B-Instruct
+  licence: Apache-2.0
+  params: 1.54B
+  role: main
+
+qwen2.5-0.5b:
+  hf_id: Qwen/Qwen2.5-0.5B-Instruct
+  licence: Apache-2.0
+  params: 0.49B
+  role: fallback
+
+llama-3.2-1b:
+  hf_id: meta-llama/Llama-3.2-1B-Instruct
+  licence: Llama 3.2 Community License (gated on Hugging Face, accept it once)
+  params: 1.24B
+  role: comparison

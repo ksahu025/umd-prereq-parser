@@ -1,0 +1,8 @@
+# System 4: the same LoRA adapters as system 3, decoded under the DSL grammar
+# (prereq.llm.constrained, grammar file set in prereq.llm.dsl.GRAMMAR_PATH).
+system: lora_cd
+labels: gold
+constrained: true
+max_new_tokens: 160
+batch_size: 1          # Outlines decodes one prompt at a time
+dtype: auto
