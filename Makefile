@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: smoke test lint fmt check-splits data baseline llm eval demo all
+.PHONY: smoke test lint fmt check-splits data baseline llm llm-smoke eval demo all
 
 # Run this before every pull request.
 smoke: lint test check-splits
@@ -27,8 +27,20 @@ data:
 	$(PY) -m prereq.data.extract
 	$(PY) -m prereq.data.sample --heldout CHEM,BIOE,ENAE,ECON
 
+# LLM systems (Dhruv). Needs the llm extra and the model downloaded once; see docs/models.md.
+# `make llm` writes the few-shot dev and test predictions with the main model. LoRA runs need
+# data/gold/gold_v1.jsonl first; docs/run_matrix.md has every command.
+LLM_MODEL ?= qwen2.5-coder-1.5b
+llm:
+	$(PY) -m prereq.llm.run --system fewshot --model $(LLM_MODEL) --split dev
+	$(PY) -m prereq.llm.run --system fewshot --model $(LLM_MODEL) --split test
+
+# The whole LLM pipeline on a tiny random model, CPU, no download, under a minute.
+llm-smoke:
+	$(PY) scripts/smoke_test.py
+
 # Each owner wires their target up when their module lands.
-baseline llm demo:
+baseline demo:
 	@echo "make $@ is not wired up yet. Its owner adds it when the module lands."
 
 # Scores every file in experiments/preds/ (runs.csv, curve.csv, by_group.csv), then writes the
