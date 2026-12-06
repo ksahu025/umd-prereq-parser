@@ -92,6 +92,22 @@ def test_satisfactory_performance_exam_span():
     ]
 
 
+def test_scored_exam_span():
+    tokens = tokenize("must have scored 3 or higher on AP PHYS exam")
+    assert tokens == [
+        ("EXAM", None, "must have scored 3 or higher on AP PHYS exam")
+    ]
+
+
+def test_leading_minimum_grade_span():
+    tokens = tokenize("Minimum of C- or better in ENEE205")
+    assert [(token.kind, token.value, token.text) for token in tokens] == [
+        ("GRADE", "C-", "Minimum of C- or better"),
+        ("WORD", "in", "in"),
+        ("COURSE", "ENEE205", "ENEE205"),
+    ]
+
+
 def test_trailing_grade_span():
     tokens = tokenize("MATH115 with a C- or better")
     assert [(token.kind, token.value, token.text) for token in tokens] == [

@@ -112,6 +112,35 @@ CASES = [
         "COURSE(ENEE324), COURSE(ENEE382)), WILD(MATH,400,499)), "
         "NOF(2, WILD(MATH,400,499))), OR(PERMISSION(DEPT), PERMISSION(INSTR)))",
     ),
+    (
+        "MATH141 and MATH140; and must have completed one 400-level MATH course "
+        "(not to include MATH461, 478, and 480's)",
+        "AND(COURSE(MATH140), COURSE(MATH141), WILD(MATH,400,499))",
+    ),
+    (
+        "Must have earned a minimum grade of regular (letter) C- in all required "
+        "100- and 200-level ENEE courses; and permission of ENGR-Electrical & "
+        "Computer Engineering department",
+        "AND(OTHER(MISC), PERMISSION(DEPT))",
+    ),
+    (
+        "Minimum of C- or better in ENEE205, MATH241, PHYS270, and PHYS271; and "
+        "permission of ENGR-Electrical & Computer Engineering department",
+        "AND(COURSE(ENEE205,C-), COURSE(MATH241,C-), COURSE(PHYS270,C-), "
+        "COURSE(PHYS271,C-), PERMISSION(DEPT))",
+    ),
+    (
+        "MATH141 and MATH240 or equivalent; and one of the following: PHYS360, "
+        "PHYS401, PHYS457, CMSC457, or ENEE491; or permission of instructor",
+        "OR(AND(COURSE(MATH141), OR(COURSE(MATH240), OTHER(MISC)), "
+        "OR(COURSE(CMSC457), COURSE(ENEE491), COURSE(PHYS360), COURSE(PHYS401), "
+        "COURSE(PHYS457))), PERMISSION(INSTR))",
+    ),
+    (
+        "PHYS171, PHYS141, or PHYS161; or must have scored 3 or higher on AP "
+        "PHYS exam",
+        "OR(COURSE(PHYS141), COURSE(PHYS161), COURSE(PHYS171), OTHER(EXAM))",
+    ),
 ]
 
 

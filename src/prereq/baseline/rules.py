@@ -19,9 +19,11 @@ R16: Parse program-membership requirements.
 R17: Parse exam-score requirements.
 R18: Treat a ``math eligibility`` clause as an exam-like requirement.
 R19: Preserve skipped word-only stretches as OTHER(MISC).
-R20: Preserve broad ``all ... courses`` requirements as OTHER(MISC).
+R20: Preserve broad ``all ... courses`` through the clause end as OTHER(MISC).
 R21: Replace advisory student clauses with permissions or OTHER(MISC).
 R22: Resolve ``n of these courses`` from the most recent R10 list.
+R23: Skip parenthesized exclusion groups beginning with not, excluding, or except.
+R24: Bind ``or equivalent`` to the single operand immediately on its left.
 """
 
 from __future__ import annotations
@@ -182,10 +184,27 @@ def _resolve_expression(
 ) -> Node | None:
     if not operands:
         return None
-    if len(operands) == 1:
-        return operands[0]
 
+    working_operands = operands[:]
     resolved = connectors[:]
+    index = 1
+    while index < len(working_operands):
+        right = working_operands[index]
+        is_equivalent = bool(right.pop("_r19_equivalent", False))
+        if is_equivalent and resolved[index - 1] == "OR":
+            combined = _combine("OR", [working_operands[index - 1], right])
+            if combined is not None:
+                working_operands[index - 1 : index + 1] = [combined]
+                resolved.pop(index - 1)
+                rules.fire("R24")
+                continue
+        index += 1
+    for operand in working_operands:
+        operand.pop("_r19_equivalent", None)
+
+    if len(working_operands) == 1:
+        return working_operands[0]
+
     if "COMMA" in resolved:
         for index, connector in enumerate(resolved):
             if connector != "COMMA":
@@ -198,8 +217,8 @@ def _resolve_expression(
 
     if "AND" in resolved and "OR" in resolved:
         groups: list[Node] = []
-        current = [operands[0]]
-        for connector, operand in zip(resolved, operands[1:], strict=False):
+        current = [working_operands[0]]
+        for connector, operand in zip(resolved, working_operands[1:], strict=False):
             if connector == "AND":
                 current.append(operand)
             else:
@@ -213,7 +232,7 @@ def _resolve_expression(
         rules.fire("R4")
         return _combine("OR", groups)
 
-    return _combine(resolved[0] if resolved else "AND", list(operands))
+    return _combine(resolved[0] if resolved else "AND", working_operands)
 
 
 def _parse_count_list(
@@ -374,6 +393,17 @@ def _parse_operand(
         closing = _matching_rparen(tokens, position)
         if closing is None:
             return None, position + 1, True
+        first_word = next(
+            (
+                inner.value
+                for inner in tokens[position + 1 : closing]
+                if inner.kind == "WORD"
+            ),
+            None,
+        )
+        if first_word in {"not", "excluding", "except"}:
+            rules.fire("R23")
+            return None, closing + 1, True
         node = _parse_sentence_tokens(
             tokens[position + 1 : closing],
             rules,
@@ -405,11 +435,8 @@ def _parse_operand(
             or (item.kind == "WORD" and item.value == "courses")
             for item in lookahead
         ):
-            end = position + 1
-            while end < len(tokens) and tokens[end].kind not in _CONNECTIVES:
-                end += 1
             rules.fire("R20")
-            return _other("MISC"), end, True
+            return _other("MISC"), len(tokens), True
 
     if (
         token.kind == "NUM"
@@ -527,6 +554,7 @@ def _parse_clause(
     pending_connector: str | None = None
     stretch_has_operand = False
     stretch_has_word = False
+    stretch_first_word: str | None = None
 
     def append_operand(node: Node) -> None:
         nonlocal pending_connector, stretch_has_operand
@@ -536,13 +564,19 @@ def _parse_clause(
         pending_connector = None
         stretch_has_operand = True
 
+    def append_misc_stretch() -> None:
+        node = _other("MISC")
+        if stretch_first_word == "equivalent":
+            node["_r19_equivalent"] = True
+        append_operand(node)
+        rules.fire("R19")
+
     position = 0
     while position < len(tokens):
         token = tokens[position]
         if token.kind in _CONNECTIVES:
             if not stretch_has_operand and stretch_has_word:
-                append_operand(_other("MISC"))
-                rules.fire("R19")
+                append_misc_stretch()
             connector = token.kind
             if (
                 connector == "COMMA"
@@ -554,6 +588,7 @@ def _parse_clause(
             pending_connector = connector
             stretch_has_operand = False
             stretch_has_word = False
+            stretch_first_word = None
             position += 1
             continue
 
@@ -568,11 +603,12 @@ def _parse_clause(
 
         if token.kind == "WORD":
             stretch_has_word = True
+            if stretch_first_word is None:
+                stretch_first_word = str(token.value)
         position += 1
 
     if not stretch_has_operand and stretch_has_word:
-        append_operand(_other("MISC"))
-        rules.fire("R19")
+        append_misc_stretch()
 
     result = _resolve_expression(operands, connectors, rules)
     if context.trailing_grade is not None and _apply_course_context(
@@ -691,7 +727,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"valid outputs: {valid}")
     print(f"None outputs: {none_count}")
     print(f"outputs containing OTHER(MISC): {misc}")
-    for number in range(1, 23):
+    for number in range(1, 25):
         rule_id = f"R{number}"
         print(f"{rule_id}: {fired[rule_id]}")
     return 0
