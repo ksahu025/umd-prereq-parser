@@ -93,6 +93,10 @@ It prints the valid-formula rate, exact match after canonicalization, logical eq
 
 To compare two annotators, run `python -m prereq.eval.agreement --a data/gold/labels_<one>.jsonl --b data/gold/labels_<other>.jsonl --universe data/catalog/courses.jsonl --out docs/agreement_rows.csv`. It gives the share of sentences where the two formulas are equivalent, the share that match exactly, and a CSV of the pairs to settle.
 
+## Reviewing drafted labels
+
+`streamlit run scripts/label_review.py -- --annotator <yourname>` opens a page that shows one sentence at a time with a drafted formula, the formula read back in English, and warnings from simple checks (a course code in the sentence but not the formula, a grade or permission that does not match, and so on). You edit the formula if it is wrong, tick "ambiguous" if the sentence has two fair readings, and press Accept. Accepted rows go to `data/gold/labels_<yourname>.jsonl` in the gold format, with three extra fields: `draft_by`, `draft` and `edited`. Those show which labels were drafted by a model and which of them the reviewer changed. Say so in the method section when a label file was made this way. The drafts file is `data/interim/drafts_<yourname>.jsonl`, one `{"id": ..., "draft": ...}` object per line. The checks live in `src/prereq/eval/label_checks.py`.
+
 ## Temporary parts
 
 - `src/prereq/eval/dsl_stub.py` stands in for `src/prereq/dsl.py` until Keegan merges the real parser. It defines the text syntax the tests use. The scorer switches to the real module the moment it exists. If the real syntax differs, the fixtures in `tests/fixtures/` fail first, and they get fixed to match.
