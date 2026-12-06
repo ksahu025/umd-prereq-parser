@@ -2,7 +2,7 @@
 # prereq.llm.run --system lora --adapter adapters/{model}__n{N}__s{seed}
 system: lora
 labels: gold
-max_new_tokens: 160
+max_new_tokens: 256
 batch_size: 8
 dtype: auto
 

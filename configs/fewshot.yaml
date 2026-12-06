@@ -3,6 +3,6 @@ system: fewshot
 labels: auto          # gold if data/gold/gold_v1.jsonl exists, else Madhur's drafts (train rows only)
 k: 8                  # examples per prompt, the k most similar train sentences
 n_train: null         # size of the example pool; null = every labelled train sentence
-max_new_tokens: 160
+max_new_tokens: 256
 batch_size: 8
 dtype: auto           # float16 on a T4, float32 on CPU

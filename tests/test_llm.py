@@ -255,3 +255,19 @@ def test_configs_load():
     for system in config.SYSTEMS:
         assert config.system_config(system)["system"] == system
     assert config.system_config("lora")["train"]["sizes"] == list(data.RUN_SIZES)
+
+
+def test_check_drafts_scores_only_drafted_sentences(tmp_path, capsys):
+    from prereq.llm.check_drafts import main as check_main
+
+    labels, _ = data.load_labels("drafts")
+    dev = data.load_splits()["dev"]
+    drafted = [i for i in dev if i in labels]
+    rows = [{"id": i, "pred": labels.get(i, "COURSE(CMSC131)")} for i in dev]
+    wrong = next(r for r in rows if r["id"] == drafted[0])
+    wrong["pred"] = "COURSE(XXXX100)"
+    data.write_jsonl(tmp_path / "p.jsonl", rows)
+    assert check_main([str(tmp_path / "p.jsonl"), "--timeout", "0"]) == 0
+    out = capsys.readouterr().out
+    assert f"{len(drafted)} of {len(dev)} sentences have a draft" in out
+    assert drafted[0] in out and "XXXX100" in out

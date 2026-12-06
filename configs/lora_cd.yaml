@@ -3,6 +3,6 @@
 system: lora_cd
 labels: gold
 constrained: true
-max_new_tokens: 160
+max_new_tokens: 256
 batch_size: 1          # Outlines decodes one prompt at a time
 dtype: auto

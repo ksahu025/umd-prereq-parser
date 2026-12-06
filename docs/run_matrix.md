@@ -61,7 +61,7 @@ running test. Change settings in `configs/*.yaml`, not in the code, and say so i
 | Setting | Value | Where |
 | --- | --- | --- |
 | Few-shot examples per prompt | 8, most similar last | `configs/fewshot.yaml` |
-| Max new tokens | 160 | all three configs |
+| Max new tokens | 256 (160 cut off long course lists on dev) | all three configs |
 | LoRA rank, alpha, dropout | 16, 32, 0.05 | `configs/lora.yaml` |
 | LoRA target modules | q, k, v, o, gate, up, down projections | `configs/lora.yaml` |
 | Learning rate, schedule | 2e-4, cosine, 5% warmup | `configs/lora.yaml` |
