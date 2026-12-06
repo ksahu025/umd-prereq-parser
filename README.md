@@ -51,9 +51,9 @@ Only Dhruv installs the model libraries now: `uv pip install -e ".[dev,llm]"`. K
 | `make lint` | `ruff check .`. |
 | `make fmt` | `ruff format .`. |
 | `make check-splits` | Fails if the test ids in `data/gold/splits.json` no longer match their hash. |
-| `make eval` | Scores every file in `experiments/preds/` on the test split and writes `runs.csv`, `curve.csv` and `by_group.csv` to `experiments/results/`. Skips itself until `gold_v1.jsonl` exists. |
+| `make eval` | Scores every file in `experiments/preds/` on the test split with 500 random transcripts per sentence. Writes `runs.csv`, `curve.csv`, `by_group.csv`, `table3_main.md` and `table4_groups.md` to `experiments/results/`, and `learning_curve.png` and `.svg` to `report/figs/`. Skips itself until `gold_v1.jsonl` exists. |
 | `make data`, `baseline`, `llm`, `demo` | Placeholders. Each owner wires theirs up when the module lands. |
-| `make all` | Meant to rebuild every table and figure from `experiments/preds/` and the gold file. Not complete yet. |
+| `make all` | Runs `data`, `baseline`, `llm` and then `eval`. The first three are placeholders, so today it is the same as `make eval`. |
 
 ## Layout
 
@@ -85,17 +85,21 @@ python -m prereq.eval.score \
   --by bucket dept --out experiments/results/regex_rules_v0.csv
 ```
 
-It prints the valid-formula rate, exact match after canonicalization, logical equivalence with a 95% interval, and course-code precision and recall. Equivalence is the headline number: `OR(A, B)` and `OR(B, A)` count as the same formula, and `AND(A, B)` and `OR(A, B)` do not. `src/prereq/eval/equiv.py` explains how it decides.
+It prints the valid-formula rate, exact match after canonicalization, logical equivalence with a 95% interval, and course-code precision and recall. Add `--transcripts 500` for transcript agreement: the share of random student transcripts on which the predicted and gold formulas give the same answer. Add `--splits data/gold/splits.json --by heldout` to split the results into seen and held-out departments. Equivalence is the headline number: `OR(A, B)` and `OR(B, A)` count as the same formula, and `AND(A, B)` and `OR(A, B)` do not. `src/prereq/eval/equiv.py` explains how it decides.
 
 ## Results tables and annotator agreement
 
 `make eval` runs `python -m prereq.eval.curve`. It scores every predictions file for the test split, then averages over seeds for each system, model and training size. `curve.csv` is the learning curve, `by_group.csv` breaks it out by bucket, department and held-out departments, and `runs.csv` has every single run with its own 95% interval. The seed spread and the interval measure different things, so report both. Files for other splits and files with names that do not fit the pattern are skipped, and listed on stderr.
 
-To compare two annotators, run `python -m prereq.eval.agreement --a data/gold/labels_<one>.jsonl --b data/gold/labels_<other>.jsonl --universe data/catalog/courses.jsonl --out docs/agreement_rows.csv`. It gives the share of sentences where the two formulas are equivalent, the share that match exactly, and a CSV of the pairs to settle.
+`python -m prereq.eval.tables` turns those CSVs into the report's two results tables (`table3_main.md`, `table4_groups.md`), using each system's largest training size. The interval in Table 3 is a Wilson interval around the seed-averaged equivalence, and the sd column is the spread over seeds. `python -m prereq.eval.figs` draws the learning curve, one panel per model: the LoRA systems as lines over training size with bars for the seed spread, and the rule parser and few-shot prompt as flat reference lines. Both run from `make eval`. Nothing in `report/figs/` is edited by hand.
+
+To list the wrong predictions for hand coding, run `python -m prereq.eval.errors` (the exact command is in `docs/error_taxonomy.md`). It tags each error with what differs from the gold formula, such as a dropped grade or a missing course, and leaves the category column for the person coding.
+
+To compare two annotators, run `python -m prereq.eval.annotators --a data/gold/labels_<one>.jsonl --b data/gold/labels_<other>.jsonl --universe data/catalog/courses.jsonl --out docs/agreement_rows.csv`. It gives the share of sentences where the two formulas are equivalent, the share that match exactly, and a CSV of the pairs to settle.
 
 ## Temporary parts
 
 - `src/prereq/eval/dsl_stub.py` stands in for `src/prereq/dsl.py` until Keegan merges the real parser. It defines the text syntax the tests use. The scorer switches to the real module the moment it exists. If the real syntax differs, the fixtures in `tests/fixtures/` fail first, and they get fixed to match.
 - The fixture sentences in `tests/fixtures/` are invented in catalog style. They are not real catalog text.
-- Transcript agreement is not in the scorer yet. It needs `executor.py` from Kshitij.
+- Transcript agreement runs on `src/prereq/eval/executor_stub.py` until Kshitij merges `executor.py`. The scorer picks up the real `dsl.py` as soon as it exists, and the real `executor.py` once both are there. Numbers produced with the stub executor are for testing only.
 - The version pins in `pyproject.toml` were picked on Nov 19, 2026, and resolve together. If an install fails, say so in #general before changing a pin.
