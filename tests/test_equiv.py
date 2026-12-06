@@ -4,10 +4,14 @@ The formulas use the text syntax in src/prereq/eval/dsl_stub.py. If Keegan's par
 different syntax, change the strings here, not the expected values.
 """
 
+import signal
+import threading
 import time
+import types
 
 import pytest
 
+from prereq.eval import equiv as equiv_mod
 from prereq.eval.equiv import equivalent
 from prereq.eval.universe import SimpleUniverse
 
@@ -121,3 +125,67 @@ def test_timeout_gives_none():
     a = "NOF(3, WILD(MATH,400,499))"
     b = "NOF(4, WILD(MATH,400,499))"
     assert equivalent(a, b, FORTY, timeout=0.001) is None
+
+
+# The timeout is tested without the solver's speed, which differs between machines. The real
+# solver takes tens of milliseconds here, but a faster computer or a coarser timer can change
+# which side of a 1 ms deadline it lands on.
+
+NOF3 = "NOF(3, WILD(MATH,400,499))"
+NOF4 = "NOF(4, WILD(MATH,400,499))"
+
+
+@pytest.fixture
+def no_sigalrm(monkeypatch):
+    """Take the Linux timer away, so equivalent() uses the thread fallback as it does on Windows."""
+    monkeypatch.setattr(equiv_mod, "signal", types.SimpleNamespace())
+
+
+def _stuck(monkeypatch):
+    """Replace the solver with one that never finishes. Returns the event that frees it."""
+    release = threading.Event()
+
+    def decide(*args):
+        release.wait(5)
+        return True
+
+    monkeypatch.setattr(equiv_mod, "_decide", decide)
+    return release
+
+
+@pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="no SIGALRM on this platform")
+def test_timeout_with_the_alarm_timer(monkeypatch):
+    release = _stuck(monkeypatch)
+    try:
+        assert equivalent(NOF3, NOF4, FORTY, timeout=0.05) is None
+    finally:
+        release.set()
+
+
+def test_timeout_with_the_thread_fallback(monkeypatch, no_sigalrm):
+    release = _stuck(monkeypatch)
+    try:
+        assert equivalent(NOF3, NOF4, FORTY, timeout=0.05) is None
+    finally:
+        release.set()
+
+
+def test_thread_fallback_still_returns_a_fast_answer(monkeypatch, no_sigalrm):
+    monkeypatch.setattr(equiv_mod, "_decide", lambda *args: False)
+    assert equivalent(NOF3, NOF4, FORTY, timeout=5.0) is False
+
+
+def test_late_answer_counts_as_a_timeout_in_the_thread_fallback(monkeypatch, no_sigalrm):
+    """A coarse timer (Windows) lets join() return late with the work already done."""
+    real_join = threading.Thread.join
+
+    def late_join(self, timeout=None):
+        return real_join(self, 5)  # waits until the work is done, far past the deadline
+
+    def slowish(*args):
+        time.sleep(0.02)
+        return True
+
+    monkeypatch.setattr(equiv_mod, "_decide", slowish)
+    monkeypatch.setattr(threading.Thread, "join", late_join)
+    assert equivalent(NOF3, NOF4, FORTY, timeout=0.001) is None

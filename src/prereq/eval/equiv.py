@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import signal
 import threading
+import time
 
 from sympy import And, Not, Or, Symbol, false, satisfiable, true
 
@@ -222,8 +223,11 @@ def _decide(ta, tb, universe):
 
 
 def _run(fn, seconds):
-    """Call fn(), raise _Timeout after `seconds`. SIGALRM stops the work for real; the thread
-    fallback (Windows, or not on the main thread) only stops waiting for it."""
+    """Call fn(), raise _Timeout after `seconds`. SIGALRM stops the work for real. The thread
+    fallback (Windows, or not on the main thread) only stops waiting for it, and it counts an
+    answer that arrives after the deadline as a timeout too, so that the result does not depend
+    on the platform's timer. Windows timers tick about every 15 ms, so join(0.001) can return
+    long after 1 ms, with the work already finished."""
     if not seconds or seconds <= 0:
         return fn()
     if hasattr(signal, "SIGALRM") and threading.current_thread() is threading.main_thread():
@@ -247,9 +251,10 @@ def _run(fn, seconds):
             box["error"] = e
 
     th = threading.Thread(target=target, daemon=True)
+    start = time.monotonic()
     th.start()
     th.join(seconds)
-    if th.is_alive():
+    if th.is_alive() or time.monotonic() - start >= seconds:
         raise _Timeout()
     if "error" in box:
         raise box["error"]
