@@ -38,6 +38,9 @@ Used as libraries, not copied. Versions are pinned in `pyproject.toml`.
 | Qwen Team, 2024. Qwen2.5 Technical Report | https://arxiv.org/abs/2412.15115 | Section 6 |
 | Grattafiori et al., 2024. The Llama 3 Herd of Models | https://arxiv.org/abs/2407.21783 | Section 6 |
 | Willard and Louf, 2023. Efficient Guided Generation for Large Language Models | https://arxiv.org/abs/2307.09702 | Section 6 |
+| Meurer et al., 2017. SymPy: symbolic computing in Python. PeerJ Computer Science 3:e103 | https://doi.org/10.7717/peerj-cs.103 | Section 7 |
+| Wilson, 1927. Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association 22(158):209-212 | https://doi.org/10.1080/01621459.1927.10502953 | Section 7 |
+| Brown, Cai and DasGupta, 2001. Interval estimation for a binomial proportion. Statistical Science 16(2):101-133 | https://doi.org/10.1214/ss/1009213286 | Section 7 |
 
 ## Code and text copied or adapted
 

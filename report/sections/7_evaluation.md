@@ -1,0 +1,15 @@
+## 7 Evaluation
+
+All four systems write one formula per sentence, and one scorer (`prereq.eval.score`) grades every predictions file the same way. We report the 200 test sentences: 120 from departments that also appear in training and 80 from four held-out departments (CHEM, BIOE, ENAE and ECON, 20 each). Dev was for choosing settings and is not in the results tables.
+
+**Equivalence.** The headline metric asks whether a prediction means the same thing as the gold formula, not whether the text matches. Both formulas become propositional logic over facts such as "completed CMSC330 with at least a C-" and "has department permission", and SymPy's SAT solver (Meurer et al., 2017) looks for a student who satisfies one formula and not the other. No such student means the formulas are equivalent. A higher grade implies every lower one, a course in progress counts only where CONC is written, NOF counts distinct courses, and a WILD range expands to the courses in the scraped catalog. Every OTHER(MISC) is one shared fact, so two different unlisted conditions look the same to the checker. Exact match after the DSL's canonical form (nested AND and OR flattened, arguments sorted) is reported beside it.
+
+**Invalid and undecided.** A missing or unparseable prediction is wrong in every metric. Each equivalence check gets 10 seconds. A check that times out, or cannot finish because a WILD range has no catalog to expand it, is undecided and counts as not equivalent. The headline rate is therefore a lower bound, and the tables give the undecided count next to it.
+
+**Transcript agreement.** For each sentence we draw 500 random transcripts that mention every course and condition in either formula, run both formulas through the executor, and report how often the answers match. Equivalent predictions score 1 and invalid ones 0. A formula that is wrong at one grade threshold still agrees with the gold on most students, so this shows how far off the wrong answers are. It is flattered when the gold formula is true for almost nobody, so it never replaces the equivalence rate.
+
+**Course codes.** We compare the set of course codes in each prediction with the set in the gold formula, ignoring grades and structure, and sum the counts over all sentences before dividing. An invalid prediction adds its gold codes to the false negatives.
+
+**Intervals.** Each rate carries a 95% Wilson interval over the test sentences (Wilson, 1927), which behaves better than the normal interval at small n and near 0 or 1 (Brown et al., 2001). With 20 sentences per held-out department those intervals are wide, and we do not rank departments on them. Runs with seeds 0, 1 and 2 also report the mean and sample standard deviation over seeds. Decoding is greedy, so a seed changes only the training subset and, for LoRA, the initialisation and batch order. The Wilson interval reflects which test sentences we drew and the standard deviation reflects training variance, so we show both.
+
+Every score inherits the mistakes in the gold labels. Section 3 reports annotator agreement on the 100 sentences labelled twice.
