@@ -18,13 +18,15 @@ A hand-written parser that turns a UMD prerequisite sentence into a formula in o
 ## Development data
 
 - Source: the UMD Academic Catalog, undergraduate approved-courses pages for CMSC, MATH, STAT, ENEE and PHYS.
-- Fetched once on Dec 5, 2026. The collector reads `robots.txt` first, waits 2 seconds between requests, sends a User-Agent naming the project, and caches the raw HTML so no page is downloaded twice. Raw pages live in `data/raw/` and are not in git.
+- Fetched once by this collector on Dec 5, 2026 (Kshitij's pipeline fetched the same five departments again on Dec 6 for the main sample). The collector reads `robots.txt` first, waits 2 seconds between requests, sends a User-Agent naming the project, and caches the raw HTML so no page is downloaded twice. Raw pages live in `data/raw/` and are not in git.
 - 270 courses, 232 prerequisite sentences.
 - `data/interim/hard_cases.jsonl`: 40 hard sentences (nesting, count lists, level wildcards, exams, free text). Cross-listed courses repeat the same sentence (ENEE456, CMSC456 and MATH456 are identical), so there are fewer than 40 distinct texts.
 
-### Fairness caveat
+### Fairness check
 
-The handoff says the baseline may be tuned on the 400-sentence training pool and must never see the test set. When the rules were written, `splits.json` did not exist yet, so the rules were developed on catalog sentences that may later be sampled into the test set. I asked Kshitij to force the courses I used (and their templates) into the training pool. If that is not possible, the report should say the baseline was developed before the splits existed, and list how many test sentences overlap with the dev set above.
+The handoff says the baseline may be tuned on the training pool and must never see the test set. The rules were written before `splits.json` existed, on the catalog sentences above. Kshitij's sampler then kept all five departments, and every template in this development data, out of the test set (splits-v1, test hash `d52a0747a54a`). So the overlap between development data and test is zero.
+
+The dev split is not clean in the same way: 55 of its 80 sentences share a template with the development data. Rule-parser scores on dev will be optimistic. Compare systems on test only.
 
 ## Rules
 
@@ -65,6 +67,15 @@ No gold labels exist yet, so these are coverage numbers, not accuracy.
 - 46 of 232 outputs (19.8%) contain `OTHER(MISC)`. Most are conditions the DSL cannot express (see causes 1 and 4 below).
 - A full run takes about 0.03 seconds on a laptop.
 - 48 tests pass across `tests/test_tokenize.py`, `tests/test_rules.py` and `tests/test_run.py`.
+
+### Official predictions
+
+Run on splits-v1 with `run.py`, no changes to the rules after the splits existed:
+
+| File | Rows | Valid | None |
+| --- | --- | --- | --- |
+| `experiments/preds/regex__rules_v1__n0__s0__dev.jsonl` | 80 | 80 | 0 |
+| `experiments/preds/regex__rules_v1__n0__s0__test.jsonl` | 200 | 200 | 0 |
 
 ## Known failures, by cause
 
@@ -148,6 +159,5 @@ python -m prereq.baseline.rules --file PATH --show misc
 
 ## Still open
 
-- Official dev and test predictions: waiting on `sentences_v1.jsonl` and `splits.json` from Kshitij.
-- Blind second labelling of Keegan's 100 sentences: waiting on the sentences.
-- `rules-v1` tag: after the dev predictions are checked.
+- `rules-v1` tag on the commit that produced the official predictions.
+- My 50 gold labels (39 train, 11 dev) and the blind second labelling of Keegan's 100 agreement rows (76 train, 24 dev). Both will be written from scratch, with no drafts, so the baseline is never used to make gold.
