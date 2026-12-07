@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 440" width="1260" height="440" role="img" aria-labelledby="t d" font-family="Helvetica, Arial, sans-serif">
+<title id="t">Pipeline</title>
+<desc id="d">Catalog pages become 539 sentences with train, dev and test splits and gold labels. Four systems write formulas for the sentences. A scorer compares each prediction file with the gold labels. A demo app checks a student transcript against a formula.</desc>
+<rect width="1260" height="440" fill="#FFFFFF"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker></defs>
+<text x="20" y="22" font-size="12" font-weight="700" fill="#4B5563" text-anchor="start">DATA</text>
+<text x="270" y="22" font-size="12" font-weight="700" fill="#4B5563" text-anchor="start">FOUR SYSTEMS</text>
+<text x="660" y="22" font-size="12" font-weight="700" fill="#4B5563" text-anchor="start">PREDICTIONS</text>
+<text x="850" y="22" font-size="12" font-weight="700" fill="#4B5563" text-anchor="start">SCORING</text>
+<rect x="20" y="40" width="190" height="64" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<text x="34" y="64" font-size="15" font-weight="700" fill="#111827" text-anchor="start">UMD catalog</text>
+<text x="34" y="84" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">undergraduate course pages</text>
+<rect x="20" y="150" width="190" height="100" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<text x="34" y="174" font-size="15" font-weight="700" fill="#111827" text-anchor="start">539 sentences</text>
+<text x="34" y="194" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">259 train · 80 dev</text>
+<text x="34" y="214" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">200 test, 80 from 4</text>
+<text x="34" y="234" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">held-out departments</text>
+<rect x="20" y="296" width="190" height="76" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<text x="34" y="320" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Gold labels</text>
+<text x="34" y="340" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">labelled by the team,</text>
+<text x="34" y="360" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">100 sentences twice</text>
+<path d="M115 104 L115 150" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="115.0" y="121.0" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">scrape</text>
+<path d="M115 250 L115 296" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="115.0" y="267.0" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">label</text>
+<rect x="270" y="40" width="340" height="70" rx="8" fill="#E0E7FF" stroke="#1E40AF" stroke-width="1.5"/>
+<circle cx="294" cy="60" r="11" fill="#1E40AF"/>
+<text x="294" y="65" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="316" y="64" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Rule parser</text>
+<text x="316" y="84" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">hand-written rules, no training</text>
+<rect x="270" y="130" width="340" height="70" rx="8" fill="#E0E7FF" stroke="#1E40AF" stroke-width="1.5"/>
+<circle cx="294" cy="150" r="11" fill="#1E40AF"/>
+<text x="294" y="155" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="316" y="154" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Few-shot prompting</text>
+<text x="316" y="174" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">Qwen2.5-Coder-1.5B, train labels as examples</text>
+<rect x="270" y="220" width="340" height="70" rx="8" fill="#E0E7FF" stroke="#1E40AF" stroke-width="1.5"/>
+<circle cx="294" cy="240" r="11" fill="#1E40AF"/>
+<text x="294" y="245" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="316" y="244" font-size="15" font-weight="700" fill="#111827" text-anchor="start">LoRA fine-tuning</text>
+<text x="316" y="264" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">adapter trained on the train labels</text>
+<rect x="270" y="310" width="340" height="70" rx="8" fill="#E0E7FF" stroke="#1E40AF" stroke-width="1.5"/>
+<circle cx="294" cy="330" r="11" fill="#1E40AF"/>
+<text x="294" y="335" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="316" y="334" font-size="15" font-weight="700" fill="#111827" text-anchor="start">LoRA + constrained decoding</text>
+<text x="316" y="354" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">same adapter, grammar limits the output</text>
+<path d="M210 200 L240 200" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M240 75 L240 345" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M240 75 L270 75" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M240 165 L270 165" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M240 255 L270 255" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M240 345 L270 345" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M610 75 L635 75" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M610 165 L635 165" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M610 255 L635 255" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M610 345 L635 345" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M635 75 L635 345" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M635 210 L660 210" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="660" y="160" width="150" height="100" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<text x="674" y="184" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Predictions</text>
+<text x="674" y="204" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">one JSONL file</text>
+<text x="674" y="224" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">per run, named</text>
+<text x="674" y="244" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">system__model__n__s</text>
+<rect x="660" y="310" width="150" height="70" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<text x="674" y="334" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Demo app</text>
+<text x="674" y="354" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">executor checks a</text>
+<text x="674" y="374" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">student transcript</text>
+<path d="M735 260 L735 310" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="850" y="120" width="240" height="180" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<text x="864" y="144" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Scorer</text>
+<text x="864" y="164" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">valid and exact match</text>
+<text x="864" y="184" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">equivalent (SAT solver)</text>
+<text x="864" y="204" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">transcript agreement</text>
+<text x="864" y="224" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">course-code precision, recall</text>
+<text x="864" y="244" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">95% Wilson intervals</text>
+<path d="M810 210 L850 210" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M115 372 L115 412" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M115 412 L970 412" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+<path d="M970 412 L970 300" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="1000" y="360" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">gold</text>
+<rect x="1130" y="150" width="110" height="120" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<text x="1144" y="174" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Results</text>
+<text x="1144" y="194" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">tables,</text>
+<text x="1144" y="214" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">learning curve,</text>
+<text x="1144" y="234" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">error list</text>
+<path d="M1090 210 L1130 210" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+</svg>
