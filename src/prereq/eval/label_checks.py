@@ -134,8 +134,10 @@ def read_jsonl(path):
     return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def build_row(sentence, draft, final, annotator, ambiguous=False, drafted_by="claude", now=None):
-    """A gold record for a reviewed label, keeping the draft and who made it."""
+def build_row(sentence, draft, final, annotator, ambiguous=False, drafted_by="claude", now=None,
+              reviewer=None):
+    """A gold record for a reviewed label, keeping the draft and who made it. reviewer is
+    recorded as reviewed_by when someone other than the annotator did the review."""
     row = {k: sentence[k] for k in ("id", "course", "dept", "text", "bucket", "split")
            if k in sentence}  # fmt: skip
     row.update({
@@ -147,6 +149,8 @@ def build_row(sentence, draft, final, annotator, ambiguous=False, drafted_by="cl
         "edited": final != draft,
         "reviewed_at": (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ"),
     })  # fmt: skip
+    if reviewer:
+        row["reviewed_by"] = reviewer
     return row
 
 

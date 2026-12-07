@@ -11,7 +11,8 @@ For each sentence you see the text, the draft, the draft read back in English, a
 from the checks. Edit the formula if it is wrong, tick "ambiguous" if the sentence has two fair
 readings, and press Accept. Nothing is saved until you accept it, and accepted rows can be
 reopened and changed. Each saved row keeps the draft and who wrote it, so the files show what
-was drafted and what you changed.
+was drafted and what you changed. If someone other than the annotator does the reviewing, pass
+--reviewer <who> (or set LABEL_REVIEWER) and every saved row says so in reviewed_by.
 """
 
 import argparse
@@ -39,6 +40,8 @@ def settings():
                                                       "data/interim/drafts_madhur.jsonl"))
     ap.add_argument("--out", default=os.environ.get("LABEL_OUT", "data/gold/labels_madhur.jsonl"))
     ap.add_argument("--annotator", default=os.environ.get("LABEL_ANNOTATOR", "madhur"))
+    ap.add_argument("--reviewer", default=os.environ.get("LABEL_REVIEWER") or None,
+                    help="who is pressing Accept, if not the annotator; saved as reviewed_by")
     return ap.parse_known_args(sys.argv[1:])[0]
 
 
@@ -58,7 +61,8 @@ def save(cfg, drafts, labels):
 def accept(cfg, sentences, drafts, labels, draft, key):
     formula = " ".join(st.session_state[f"f_{key}"].split())
     row = build_row(sentences[key], draft["draft"], formula, cfg.annotator,
-                    ambiguous=st.session_state.get(f"a_{key}", False))  # fmt: skip
+                    ambiguous=st.session_state.get(f"a_{key}", False),
+                    reviewer=cfg.reviewer)  # fmt: skip
     labels[key] = row
     save(cfg, drafts, labels)
     st.session_state.pos = min(st.session_state.pos + 1, len(drafts) - 1)
