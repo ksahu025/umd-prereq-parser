@@ -70,7 +70,10 @@ for x, s in ((20, "Data"), (270, "Four systems"), (660, "Predictions"), (850, "S
 
 # data column
 box(20, 40, 190, 64, "UMD catalog", ["undergraduate course pages"])
-box(20, 150, 190, 100, "539 sentences", ["259 train · 80 dev", "200 test, 80 from 4", "held-out departments"])
+box(
+    20, 150, 190, 100, "539 sentences",
+    ["259 train · 80 dev", "200 test, 80 from 4", "held-out departments"],
+)
 box(20, 296, 190, 76, "Gold labels", ["labelled by the team,", "100 sentences twice"])
 arrow(115, 104, 115, 150, "scrape")
 arrow(115, 250, 115, 296, "label")
@@ -83,7 +86,7 @@ systems = [
     ("4", "LoRA + constrained decoding", "same adapter, grammar limits the output"),
 ]
 ys = [40, 130, 220, 310]
-for (tag, name, sub), y in zip(systems, ys):
+for (tag, name, sub), y in zip(systems, ys, strict=True):
     box(270, y, 340, 70, name, [sub], SYS_FILL, SYS_LINE, tag)
 
 # sentences fan out to the four systems
