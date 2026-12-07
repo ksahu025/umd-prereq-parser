@@ -1,0 +1,79 @@
+/* Injected once by app/demo.py. Every class is ours (pp-); .st-key-pp-left is the class
+   Streamlit derives from our own container key, so it is stable across versions. */
+
+.pp-topbar { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: #E21833;
+  z-index: 1000002; }
+.pp-overline { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #4B5563; margin-bottom: 4px; }
+.pp-title { font-size: 2.25rem; font-weight: 700; line-height: 1.2; color: #111827;
+  margin-bottom: 8px; }
+.pp-subtitle { font-size: 1.0625rem; color: #4B5563; margin: 0 0 16px; }
+.pp-label { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #4B5563; margin: 0 0 12px; }
+.pp-muted { color: #4B5563; }
+.pp-gap { margin-top: 16px; }
+/* The only Streamlit selector: its default top padding wastes a projector's first 100px. */
+[data-testid="stMainBlockContainer"] { padding-top: 3rem; }
+
+.pp-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px;
+  margin-bottom: 16px; color: #111827; }
+.st-key-pp-left { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px;
+  padding: 20px; }
+.pp-card-head { font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; }
+.pp-error { border-color: #9CA3AF; }
+
+/* Status colours: the only place colour means something. Always with a glyph and a word. */
+.pp-s-met { color: #166534; background: #DCFCE7; border-color: #86EFAC; }
+.pp-s-missing { color: #991B1B; background: #FEE2E2; border-color: #FCA5A5; }
+.pp-s-option { color: #92400E; background: #FEF3C7; border-color: #FCD34D; }
+.pp-s-notneeded { color: #4B5563; background: #F3F4F6; border-color: #E5E7EB; }
+.pp-s-plain { color: #111827; background: #FFFFFF; border-color: #D1D5DB; }
+
+.pp-verdict { border-width: 1px; border-style: solid; }
+.pp-verdict-word { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; margin-bottom: 4px; }
+.pp-verdict-head { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
+.pp-verdict ul { margin: 12px 0 0; padding-left: 24px; }
+.pp-verdict li { font-size: 1rem; line-height: 1.5; color: #111827; margin-bottom: 4px; }
+
+.pp-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px;
+  border: 1px solid; border-radius: 9999px; white-space: nowrap; line-height: 1.6;
+  font-family: "Source Code Pro", monospace; font-size: 0.95em; }
+.pp-glyph { font-family: inherit; font-weight: 700; }
+.pp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; }
+
+.pp-sentence { font-size: 1.125rem; line-height: 2; max-width: 75ch; margin: 0; }
+.pp-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pp-badge { font-size: 0.875rem; padding: 2px 10px; border-radius: 9999px; background: #F3F4F6;
+  color: #374151; border: 1px solid #E5E7EB; }
+.pp-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pp-pill-legend { font-family: inherit; font-size: 0.875rem; }
+.pp-legend .pp-sr { display: none; }
+
+.pp-group { border-left: 3px solid #E5E7EB; padding-left: 12px; margin: 8px 0; }
+.pp-rail-met { border-left-color: #86EFAC; }
+.pp-rail-missing { border-left-color: #FCA5A5; }
+.pp-rail-option { border-left-color: #FCD34D; }
+.pp-rail-notneeded { border-left-color: #E5E7EB; }
+.pp-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.pp-group-head .pp-pill { font-family: inherit; font-weight: 600; font-size: 0.9375rem; }
+.pp-count { font-size: 0.875rem; color: #4B5563; }
+.pp-kids { display: flex; flex-direction: column; gap: 4px; }
+.pp-leaf { display: flex; align-items: center; gap: 12px; padding: 4px 0; flex-wrap: wrap; }
+.pp-badge-status { display: inline-flex; gap: 4px; min-width: 7.5rem; padding: 2px 10px;
+  border: 1px solid; border-radius: 9999px; font-size: 0.875rem; font-weight: 600; }
+.pp-leaf-text { flex: 1; min-width: 12rem; font-size: 1rem; }
+.pp-code { font-family: "Source Code Pro", monospace; font-size: 0.85rem; color: #374151;
+  background: #F9FAFB; border: 1px solid #E5E7EB; padding: 2px 6px; border-radius: 6px;
+  overflow-wrap: anywhere; }
+
+.pp-course { display: flex; flex-direction: column; line-height: 1.3; }
+.pp-course-code { font-family: "Source Code Pro", monospace; font-weight: 600; color: #111827; }
+.pp-course .pp-muted { font-size: 0.875rem; }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pp-chip { font-size: 0.875rem; padding: 2px 10px; border-radius: 9999px; background: #EFF6FF;
+  color: #1E40AF; border: 1px solid #BFDBFE; }
+
+.pp-footer { font-size: 0.875rem; color: #4B5563; margin-top: 32px; padding-top: 16px;
+  border-top: 1px solid #E5E7EB; line-height: 1.6; }

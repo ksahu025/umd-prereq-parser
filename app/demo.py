@@ -1,0 +1,335 @@
+"""Can I take this course? The MSML 641 prerequisite demo.
+
+    python -m streamlit run app/demo.py
+    open http://localhost:8501/?course=CMSC431&src=gold for a deep link
+
+Runs offline. Formulas come from our gold labels, or from the model's prediction files when
+they exist (see the settings below). Eligibility always comes from prereq.executor.
+"""
+
+import os
+
+# Settings: change these with environment variables, never with code edits.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+SYSTEM = os.environ.get("PREREQ_SYSTEM", "lora_cd")
+MODEL = os.environ.get("PREREQ_MODEL", "qwen2.5-coder-1.5b")
+ADAPTER = os.environ.get("PREREQ_ADAPTER", f"adapters/{SYSTEM}__{MODEL}")
+GOLD = os.environ.get("PREREQ_GOLD")  # a JSONL to use instead of data/gold (tests use this)
+
+import json  # noqa: E402
+import random  # noqa: E402
+import sys  # noqa: E402
+from html import escape  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # demo_lib, under pytest too
+
+import demo_lib as L  # noqa: E402
+import streamlit as st  # noqa: E402
+
+from prereq.eval._dsl import USING_STUB, dsl  # noqa: E402
+from prereq.eval.universe import SimpleUniverse  # noqa: E402
+from prereq.executor import evaluate, explain, random_transcript  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOG = ROOT / "data/catalog/courses.jsonl"
+STANDING_NAMES = dict(zip(L.STANDINGS, ("Freshman", "Sophomore", "Junior", "Senior", "Graduate"),
+                          strict=True))
+FLAG_BOXES = {
+    "PERMISSION:DEPT": "Department permission",
+    "PERMISSION:INSTR": "Instructor permission",
+    "OTHER:EXAM": "Exam condition met (AP or placement)",
+    "OTHER:PROGRAM": "Admitted to the required program",
+    "OTHER:MISC": "Other catalog condition met",
+}
+
+st.set_page_config(page_title="Can I take this course?", layout="wide",
+                   initial_sidebar_state="collapsed")
+st.markdown(f"<style>{(Path(__file__).parent / 'style.css').read_text()}</style>",
+            unsafe_allow_html=True)
+
+
+@st.cache_data(show_spinner=False)
+def load(gold_path):
+    catalog = {r["code"]: r for r in L.read_jsonl(CATALOG)}
+    heldout = set(json.loads((ROOT / "data/gold/splits.json").read_text())["heldout_depts"])
+    entries = L.build_entries(L.gold_rows(ROOT, gold_path), catalog, heldout)
+    return catalog, entries, L.preds_by_id(ROOT, SYSTEM, MODEL)
+
+
+@st.cache_resource(show_spinner=False)
+def universe():
+    return SimpleUniverse.from_jsonl(CATALOG)
+
+
+def card(html, cls=""):
+    st.markdown(f'<div class="pp-card {cls}">{html}</div>', unsafe_allow_html=True)
+
+
+def label(text, gap=False):
+    cls = "pp-label pp-gap" if gap else "pp-label"
+    st.markdown(f'<div class="{cls}">{escape(text)}</div>', unsafe_allow_html=True)
+
+
+# ---------- header ----------
+st.markdown(
+    '<div class="pp-topbar"></div><div class="pp-overline">MSML 641 · UMD Prerequisite Parser</div>'
+    '<div class="pp-title" role="heading" aria-level="1">Can I take this course?</div>'
+    '<p class="pp-subtitle">Pick a course, mark what you\'ve taken, and see which part of the '
+    "prerequisite is still in your way.</p>", unsafe_allow_html=True)
+
+try:
+    catalog, entries, preds = load(GOLD)
+    U = universe()
+except Exception as e:  # noqa: BLE001  missing or broken data must not kill the page
+    card(f'<div class="pp-card-head">We couldn\'t load the course data.</div>'
+         f'<code class="pp-code">{escape(f"{type(e).__name__}: {e}")}</code>', "pp-error")
+    st.stop()
+
+ss = st.session_state
+ss.setdefault("tx", {"courses": {}, "in_progress": set(), "flags": set(), "standing": None})
+ss.setdefault("seed", None)
+tx = ss.tx
+model_ok = bool(preds) or (ROOT / ADAPTER / "adapter_config.json").exists()
+if "src" not in ss:  # first run: read the deep link
+    q = st.query_params
+    ss.src = "model" if q.get("src") == "model" and model_ok else "gold"
+    ss.course = q.get("course") if q.get("course") in entries else None
+if not model_ok:
+    ss.src = "gold"
+
+
+def pick(code):
+    ss.course = code
+
+
+# ---------- sidebar ----------
+with st.sidebar:
+    st.markdown("**Run details**")
+    st.caption(f"{len(entries)} courses with a gold label. Parser: "
+               + ("stand-in (dsl_stub)" if USING_STUB else "prereq.dsl"))
+    st.caption(f"Model source: {SYSTEM} · {MODEL} · {len(preds)} predictions · adapter {ADAPTER}")
+    st.toggle("Show debug panels", key="debug")
+
+# ---------- course bar ----------
+depts = sorted({e["dept"] for e in entries.values()})
+pool = [c for c in L.filter_courses(entries, ss.get("f_dept"), ss.get("f_bucket"),
+                                    ss.get("f_held", False))
+        if ss.src == "gold" or entries[c]["id"] in preds]
+if ss.get("course") and ss.course not in pool:
+    pool = [ss.course, *pool]  # a deep-linked or random pick stays visible under any filter
+
+b1, b2 = st.columns([8, 2], vertical_alignment="bottom")
+b1.selectbox("Course", pool, index=None, key="course", placeholder="Search by code or title",
+             format_func=lambda c: f"{c} · {entries[c]['title'] or 'Title not in our catalog'}")
+hard = [c for c in pool if entries[c]["bucket"] == "hard"]
+b2.button("Random hard example", on_click=lambda: pick(random.choice(hard)), disabled=not hard,
+          width="stretch")
+
+f1, f2, f3, f4 = st.columns([2, 2, 2, 4], vertical_alignment="center")
+f1.selectbox("Department", [None, *depts], key="f_dept",
+             format_func=lambda d: d or "All departments")
+f2.selectbox("Difficulty", [None, "easy", "medium", "hard"], key="f_bucket",
+             format_func=lambda b: (b or "any difficulty").capitalize())
+f3.toggle("Held-out departments only", key="f_held")
+f4.radio("Formula source", ["model", "gold"], key="src", horizontal=True, disabled=not model_ok,
+         format_func=lambda s: "Model" if s == "model" else "Gold label")
+if not model_ok:
+    f4.caption("Model is off: no adapter and no prediction file yet.")
+
+course = ss.course
+st.query_params.from_dict({"course": course, "src": ss.src} if course else {"src": ss.src})
+
+# ---------- empty state ----------
+if not course:
+    label("Try one of these")
+    cols = st.columns(4)
+    for col, (bucket, code) in zip(cols, L.examples(entries), strict=False):
+        col.button(f"{code} · {bucket.capitalize()}", on_click=pick, args=(code,), key=f"ex_{code}",
+                   width="stretch")
+    st.stop()
+
+e = entries[course]
+formula, note = e["gold"], None
+if ss.src == "model":
+    if preds.get(e["id"]):
+        formula = preds[e["id"]]
+    else:
+        note = "The model has no output for this sentence, so this shows our gold label."
+node, err = L.parse(formula)
+t = L.build_transcript(tx["courses"], tx["in_progress"], tx["flags"], tx["standing"])
+
+left, right = st.columns([5, 7], gap="large")
+
+
+# ---------- left: your courses ----------
+def on_taken(code):
+    if ss[f"tk_{code}"]:
+        tx["courses"][code] = ss.get(f"gr_{code}") or "B"
+    else:
+        tx["courses"].pop(code, None)
+
+
+def on_grade(code):
+    tx["courses"][code] = ss[f"gr_{code}"]
+
+
+def on_ip(code):
+    (tx["in_progress"].add if ss[f"ip_{code}"] else tx["in_progress"].discard)(code)
+
+
+def on_wild(choices):
+    chosen = set(ss.wild_sel)
+    for c in choices:
+        if c in chosen:
+            tx["courses"].setdefault(c, "B")
+        else:
+            tx["courses"].pop(c, None)
+
+
+def on_flag(f):
+    (tx["flags"].add if ss[f"fl_{f}"] else tx["flags"].discard)(f)
+
+
+def on_standing():
+    tx["standing"] = ss.standing
+
+
+def load_random(step):
+    ss.seed = 1 if ss.seed is None else ss.seed + step
+    rt = random_transcript(random.Random(ss.seed), dsl.atoms(node), U)
+    ss.tx = L.state_from_transcript(rt)
+
+
+def clear():
+    ss.tx = {"courses": {}, "in_progress": set(), "flags": set(), "standing": None}
+    ss.seed = None
+
+
+def grade_box(code, where):
+    ss[f"gr_{code}"] = tx["courses"].get(code, "B")
+    where.selectbox(f"Grade in {code}", L.UI_GRADES, key=f"gr_{code}", on_change=on_grade,
+                    args=(code,), label_visibility="collapsed")
+
+
+with left, st.container(key="pp-left"):
+    label("Your courses")
+    if node is None:
+        st.markdown('<p class="pp-muted">There are no courses to mark until the formula '
+                    "reads cleanly.</p>", unsafe_allow_html=True)
+    else:
+        conc = L.concurrent_codes(node)
+        for code in L.course_codes(node):
+            ss[f"tk_{code}"] = code in tx["courses"]
+            ss[f"ip_{code}"] = code in tx["in_progress"]
+            c1, c2, c3 = st.columns([5, 3, 3], vertical_alignment="center")
+            title = (catalog.get(code) or {}).get("title") or "Not in our catalog"
+            c1.markdown(f'<div class="pp-course"><span class="pp-course-code">{escape(code)}'
+                        f'</span><span class="pp-muted">{escape(title)}</span></div>',
+                        unsafe_allow_html=True)
+            c2.checkbox("Taken", key=f"tk_{code}", on_change=on_taken, args=(code,))
+            if code in tx["courses"]:
+                grade_box(code, c3)
+            elif code in conc:
+                c3.checkbox("In progress", key=f"ip_{code}", on_change=on_ip, args=(code,))
+
+        wilds = L.wild_nodes(node)
+        if wilds:
+            choices = sorted(set().union(*(U.wild(w["dept"], w["min_level"], w["max_level"])
+                                           for w in wilds)) - set(L.course_codes(node)))
+            ss.wild_sel = [c for c in choices if c in tx["courses"]]
+            st.multiselect("Other courses you've taken", choices, key="wild_sel",
+                           on_change=on_wild, args=(choices,),
+                           format_func=lambda c: f"{c} · {(catalog.get(c) or {}).get('title', '')}",
+                           placeholder="Add a course that counts toward " + ", ".join(
+                               L._lower(L.english(w)) for w in wilds))
+            for c in ss.wild_sel:
+                w1, w2 = st.columns([8, 3], vertical_alignment="center")
+                w1.markdown(f'<span class="pp-course-code">{escape(c)}</span>',
+                            unsafe_allow_html=True)
+                grade_box(c, w2)
+
+        flags = L.flags_used(node)
+        if flags:
+            label("Other conditions", gap=True)
+            for f, text in FLAG_BOXES.items():
+                if f in flags:
+                    ss[f"fl_{f}"] = f in tx["flags"]
+                    st.checkbox(text, key=f"fl_{f}", on_change=on_flag, args=(f,))
+            if any(f.startswith("STANDING:") for f in flags):
+                ss.standing = tx["standing"]
+                st.selectbox("Class standing", [None, *L.STANDINGS], key="standing",
+                             on_change=on_standing,
+                             format_func=lambda s: STANDING_NAMES.get(s, "Not set"))
+
+        r1, r2, r3 = st.columns([2, 1, 1])
+        r1.button("Random transcript", on_click=load_random, args=(0,), width="stretch")
+        r2.button("Another", on_click=load_random, args=(1,), disabled=ss.seed is None,
+                  width="stretch")
+        r3.button("Clear", on_click=clear, width="stretch")
+        if ss.seed is not None:
+            st.caption(f"Random transcript, seed {ss.seed}")
+
+    chips = [f"{c} · {g}" for c, g in sorted(tx["courses"].items())]
+    chips += [f"{c} · in progress" for c in sorted(tx["in_progress"] - set(tx["courses"]))]
+    chips += [FLAG_BOXES.get(f, f) for f in sorted(tx["flags"])]
+    chips += [f"{STANDING_NAMES[tx['standing']]} standing"] if tx["standing"] else []
+    if chips:
+        st.markdown('<div class="pp-chips">' + "".join(
+            f'<span class="pp-chip">{escape(c)}</span>' for c in chips) + "</div>",
+            unsafe_allow_html=True)
+
+# ---------- right: verdict, sentence, tree ----------
+with right:
+    sm, verdict_err = None, None
+    if node is not None:
+        try:
+            sm = L.statuses(node, t, U)
+            met, msgs = evaluate(node, t, U), L.blockers(node, t, U)
+        except Exception as ex:  # noqa: BLE001
+            verdict_err = f"{type(ex).__name__}: {ex}"
+
+    if err or verdict_err:
+        card('<div class="pp-card-head">We couldn\'t read this formula.</div>'
+             f'<p class="pp-muted">{escape(err or verdict_err)}</p>'
+             f'<code class="pp-code">{escape(formula or "")}</code>', "pp-error")
+    elif met:
+        card('<div class="pp-verdict-word">✓ Eligible</div><div class="pp-verdict-head">'
+             f"You meet the prerequisites for {escape(course)}.</div>", "pp-verdict pp-s-met")
+    else:
+        items = "".join(f"<li>{escape(m)}</li>" for m in msgs)
+        card('<div class="pp-verdict-word">✕ Not eligible</div><div class="pp-verdict-head">'
+             f"{escape(L.missing_headline(len(msgs)))}</div><ul>{items}</ul>",
+             "pp-verdict pp-s-missing")
+    if note:
+        st.caption(note)
+
+    badges = [e["dept"], f"{e['bucket'].capitalize()} sentence", f"{e['split'].capitalize()} split"]
+    badges += ["Held-out department"] * e["heldout"] + ["Flagged ambiguous"] * e["ambiguous"]
+    sentence = L.highlight(e["text"], L.code_status(node, sm)) if sm else escape(e["text"])
+    card('<div class="pp-label">The prerequisite</div>'
+         f'<p class="pp-sentence">{sentence}</p><div class="pp-badges">'
+         + "".join(f'<span class="pp-badge">{escape(b)}</span>' for b in badges)
+         + "</div>" + (L.legend() if sm else ""))
+
+    if sm:
+        card('<div class="pp-label">How we read it</div>' + L.tree_html(node, sm, t))
+
+    if ss.get("debug"):
+        with st.expander("Formula and raw output"):
+            st.code(formula or "", language=None)
+            st.json(node or {})
+            st.json(t)
+            try:
+                st.json(explain(node, t, U) if node else {})
+            except Exception as ex:  # noqa: BLE001
+                st.caption(f"explain() failed: {ex}")
+
+# ---------- footer ----------
+source = ("Formula source: our gold label." if ss.src == "gold"
+          else f"Formula source: {MODEL}, system {SYSTEM}, adapter {ADAPTER}.")
+st.markdown(
+    '<div class="pp-footer">A class project, not an official eligibility check. Confirm with '
+    f"Testudo or your advisor.<br>{escape(source)} Runs fully offline.</div>",
+    unsafe_allow_html=True)
