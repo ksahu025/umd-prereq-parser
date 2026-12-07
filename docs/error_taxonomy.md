@@ -4,14 +4,14 @@ Owner: Madhur. We code at least 30 wrong predictions from the test set, spread o
 
 ## Getting the sample
 
-For each system, take its best run: the largest training size, seed 0 (or the one run for `regex` and `fewshot`). Then list ten random errors from each:
+For each system, take its best run: the largest training size, seed 0 (the one run for `regex`; N = 259 for `fewshot`, `lora` and `lora_cd`). Then list ten random errors from each:
 
 ```bash
 python -m prereq.eval.errors \
   --pred experiments/preds/regex__rules_v1__n0__s0__test.jsonl \
-         experiments/preds/fewshot__qwen1.5b__n0__s0__test.jsonl \
-         experiments/preds/lora__qwen1.5b__n400__s0__test.jsonl \
-         experiments/preds/lora_cd__qwen1.5b__n400__s0__test.jsonl \
+         experiments/preds/fewshot__qwen2.5-coder-1.5b__n259__s0__test.jsonl \
+         experiments/preds/lora__qwen2.5-coder-1.5b__n259__s0__test.jsonl \
+         experiments/preds/lora_cd__qwen2.5-coder-1.5b__n259__s0__test.jsonl \
   --gold data/gold/gold_v1.jsonl --split test --universe data/catalog/courses.jsonl \
   --per-file 10 --seed 0 --out experiments/results/errors.csv
 ```

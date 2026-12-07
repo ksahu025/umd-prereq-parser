@@ -12,7 +12,7 @@ Method sections are due Sunday, Dec 6. The full draft is due Tuesday, Dec 8, and
 | 1 | Introduction | 0.50 | Madhur | Why prerequisite text is hard to read by machine, why a small local model, what we claim and what we do not. |
 | 2 | Related work | 0.35 | Madhur | Rule-based and neural semantic parsing, constrained decoding, LoRA. Each claim has a citation. |
 | 3 | Task, schema and labelling | 1.00 | Keegan | The DSL and its node types, the annotation rules, the hard cases, agreement on the 100 double-labelled sentences. |
-| 4 | Data and splits | 1.00 | Kshitij | Scrape policy, 600 sentences, buckets, template masking and the group split, the held-out departments. |
+| 4 | Data and splits | 1.00 | Kshitij | Scrape policy, 539 sentences (600 planned), buckets, template masking and the group split, the held-out departments. |
 | 5 | Rule-based parser | 0.90 | Monark | The rule set, what it covers, the cases it gives up on, the failure list. |
 | 6 | LLM systems | 1.30 | Dhruv | Models, few-shot prompt, LoRA settings, grammar-constrained decoding, the run matrix. |
 | 7 | Evaluation | 0.50 | Madhur | Equivalence, transcript agreement, code precision and recall, intervals, and how timeouts are counted. |

@@ -72,7 +72,7 @@ configs/  docs/  report/  scripts/  tools/  app/  tests/
 Predictions go in `experiments/preds/{system}__{model}__n{N}__s{seed}__{split}.jsonl`, where `system` is `regex`, `fewshot`, `lora` or `lora_cd`. One line looks like this:
 
 ```json
-{"id": "S0042", "system": "lora_cd", "model": "qwen1.5b", "n_train": 400, "seed": 0, "pred": "AND(COURSE(CMSC330,C-), COURSE(CMSC351,C-), PERMISSION(DEPT))", "valid": true}
+{"id": "S0042", "system": "lora_cd", "model": "qwen2.5-coder-1.5b", "n_train": 259, "seed": 0, "pred": "AND(COURSE(CMSC330,C-), COURSE(CMSC351,C-), PERMISSION(DEPT))", "valid": true}
 ```
 
 ## Scoring a run
