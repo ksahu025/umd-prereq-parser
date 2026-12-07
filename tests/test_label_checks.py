@@ -103,6 +103,13 @@ def test_build_row_keeps_the_draft_and_marks_edits():
     )
 
 
+def test_build_row_records_a_reviewer_only_when_given():
+    row = build_row(GOLD[0], "COURSE(CMSC216)", "COURSE(CMSC216)", "madhur")
+    assert "reviewed_by" not in row
+    row = build_row(GOLD[0], "COURSE(CMSC216)", "COURSE(CMSC216)", "madhur", reviewer="claude")
+    assert row["reviewed_by"] == "claude" and row["annotator"] == "madhur"
+
+
 def test_save_and_summarize_round_trip(tmp_path):
     drafts = [{"id": r["id"], "draft": r["gold"]} for r in GOLD]
     first = build_row(GOLD[0], GOLD[0]["gold"], GOLD[0]["gold"], "madhur")
