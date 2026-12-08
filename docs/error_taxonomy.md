@@ -45,9 +45,21 @@ Code each error with the first category below that fits. Write any other categor
 - If the same sentence is wrong in several systems, it counts once per system.
 - Do not fix the gold file during this. Gold is frozen on Dec 1. A gold problem goes in category 2 and in a list for the report's limitations paragraph.
 
+## Draft coding of the rule parser
+
+`docs/error_coding/regex__rules_v1.csv` has all 31 of the rule parser's test errors coded, each with a note. It was drafted before the other systems' predictions existed. The ten rows in the protocol sample (`--per-file 10 --seed 0`) have `in_sample` set to 1; the rest are extra. Nobody has reviewed it yet, and the `coded_by` column says so. The second-coder check on ten rows is still to do.
+
+The 31 split as 17 in category 8, 4 in scope, 3 each in course and grade, 2 gold problems, and 1 each in concurrent and range. Three patterns are behind most of them.
+
+- Eleven are permission or program clauses that no pattern matches. The permission pattern needs the word "department" or "instructor" in the clause, and the program pattern covers only "must be in" and "must have admission into".
+- Nine come from one phrase family, "completed with a minimum grade of C- or be concurrently enrolled in". It leaves a stray OTHER(MISC) or loses CONC (S0011, S0069, S0177, S0275, S0284, S0317, S0465, S0480, S0513).
+- Three come from one bug: the article in "minimum grade of a C-" is read as the letter A, so the grade becomes A (S0029, S0261, S0524). `parse_rules("Minimum grade of a C- in MATH140")` gives `COURSE(MATH140,A)`. One labelled train sentence has it too (S0142). Because it was found by reading test errors, a fix has to be reported as a change to the parser (rules_v1 against a changed version), not made quietly. Section 5 says no test sentence guided the rules.
+
+The two gold problems are S0078, where the labeller flagged the sentence as ambiguous, and S0456, where the gold groups "CHEM237 or both CHEM231 and CHEM232" against the "OR binds loosest" convention and is not flagged. Both go on the list for Keegan.
+
 ## Counts
 
-Fill this in from the coded CSV. The report's error table is this one, with the examples.
+Fill this in from the coded CSV with `python -m prereq.eval.error_counts --csv <coded csv> --sample-only`, which prints this table's rows and columns. The report's error table is this one, with the examples. To check a second coder against the first, add `--second <their csv>`; it reports how many rows got the same category.
 
 | Category | regex | fewshot | lora | lora_cd | Total |
 | --- | --- | --- | --- | --- | --- |
