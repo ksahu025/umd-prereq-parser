@@ -7,7 +7,9 @@
 
 ?node: course | and_ | or_ | nof | wild | permission | standing | other
 
-course: "COURSE(" CODE ("," GRADE)? (",CONC")? ")"
+// "," and "CONC" are separate tokens on purpose. A combined ",CONC" token makes llguidance
+// refuse a grade that starts with C (C-, C, C+) once it has read ",C".
+course: "COURSE(" CODE ("," GRADE)? ("," "CONC")? ")"
 and_: "AND(" node (SEP node)+ ")"
 or_: "OR(" node (SEP node)+ ")"
 nof: "NOF(" INT SEP node (SEP node)* ")"
