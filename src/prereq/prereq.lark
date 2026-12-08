@@ -1,0 +1,30 @@
+// Grammar for the prerequisite formula language (src/prereq/dsl.py), used to constrain decoding.
+// It accepts exactly the printed form dsl.to_dsl writes: ", " between nodes and no spaces
+// inside COURSE or WILD, so the model cannot pad its output. dsl.parse is looser about
+// whitespace; tests/test_dsl.py checks that both accept the same formulas otherwise.
+// To use it: GRAMMAR_PATH in src/prereq/llm/dsl.py points here.
+
+?start: node
+
+?node: course | and_ | or_ | nof | wild | permission | standing | other
+
+// "," and "CONC" are separate tokens on purpose. A combined ",CONC" token makes llguidance
+// refuse a grade that starts with C (C-, C, C+) once it has read ",C".
+course: "COURSE(" CODE ("," GRADE)? ("," "CONC")? ")"
+and_: "AND(" node (SEP node)+ ")"
+or_: "OR(" node (SEP node)+ ")"
+nof: "NOF(" INT SEP node (SEP node)* ")"
+wild: "WILD(" DEPT "," LEVEL "," LEVEL ")"
+permission: "PERMISSION(" PERM ")"
+standing: "STANDING(" STAND ")"
+other: "OTHER(" OTHERL ")"
+
+SEP: ", "
+CODE: /[A-Z]{4}[0-9]{3}[A-Z]?/
+DEPT: /[A-Z]{4}/
+GRADE: "A+" | "A-" | "A" | "B+" | "B-" | "B" | "C+" | "C-" | "C" | "D+" | "D-" | "D"
+INT: /[1-9][0-9]{0,2}/
+LEVEL: /[1-9][0-9]{2}/
+PERM: "DEPT" | "INSTR"
+STAND: "FRESH" | "SOPH" | "JUNIOR" | "SENIOR" | "GRAD"
+OTHERL: "PROGRAM" | "EXAM" | "MISC"
