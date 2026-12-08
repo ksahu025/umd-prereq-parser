@@ -214,3 +214,33 @@ def test_grammar_and_parser_agree_on_random_formulas():
         assert grammar_ok(s), s
         assert dsl.to_dsl(dsl.parse(s)) == s
         assert grammar_ok(dsl.canonical(s)), s
+
+
+def test_grammar_lets_llguidance_write_c_grades():
+    """llguidance lexes more strictly than Lark: a combined ",CONC" token once blocked C grades."""
+    llg = pytest.importorskip("llguidance")
+    tokenizers = pytest.importorskip("tokenizers")
+    tok = tokenizers.Tokenizer(tokenizers.models.BPE(unk_token=None))
+    tok.pre_tokenizer = tokenizers.pre_tokenizers.ByteLevel(add_prefix_space=False)
+    tok.decoder = tokenizers.decoders.ByteLevel()
+    letters = tokenizers.pre_tokenizers.ByteLevel.alphabet()
+    trainer = tokenizers.trainers.BpeTrainer(
+        vocab_size=len(letters) + 1, special_tokens=["<eos>"], initial_alphabet=letters
+    )
+    tok.train_from_iterator([], trainer)  # one token per byte, so only the grammar decides
+    ll_tok = llg.LLTokenizer(tok.to_str())
+    grammar = llg.LLMatcher.grammar_from_lark(dsl.GRAMMAR_PATH.read_text(encoding="utf-8"))
+    for s in (
+        "COURSE(CMSC330,C-)",
+        "COURSE(CMSC330,C)",
+        "COURSE(CMSC330,C+,CONC)",
+        "COURSE(MATH140,CONC)",
+        "COURSE(CMSC330,B+)",
+        "AND(COURSE(CMSC330,C-), WILD(MATH,400,499))",
+    ):
+        ids = tok.encode(s).ids
+        matcher = llg.LLMatcher(ll_tok, grammar)
+        assert matcher.validate_tokens(ids) == len(ids), s
+        for i in ids:
+            matcher.consume_token(i)
+        assert matcher.is_accepting(), s
