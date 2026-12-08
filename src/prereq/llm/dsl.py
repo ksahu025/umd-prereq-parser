@@ -5,8 +5,8 @@ module. It re-exports whichever DSL the scorer uses (prereq.eval._dsl): Keegan's
 src/prereq/dsl.py once it is merged, the stand-in dsl_stub.py until then. So the predictions
 are checked with exactly the parser that will score them.
 
-GRAMMAR_PATH is the Lark grammar used for constrained decoding. When Keegan's grammar lands,
-change the one line below to point at it (src/prereq/prereq.lark).
+GRAMMAR_PATH is the Lark grammar used for constrained decoding: Keegan's src/prereq/prereq.lark.
+The stub grammar in grammars/ is kept only for reference.
 """
 
 from __future__ import annotations
@@ -15,8 +15,7 @@ from pathlib import Path
 
 from prereq.eval._dsl import USING_STUB, dsl
 
-GRAMMAR_PATH = Path(__file__).with_name("grammars") / "prereq_stub.lark"
-# GRAMMAR_PATH = Path(__file__).parents[1] / "prereq.lark"   # Keegan's grammar, once merged
+GRAMMAR_PATH = Path(__file__).parents[1] / "prereq.lark"
 
 DSLError = getattr(dsl, "DSLError", ValueError)
 

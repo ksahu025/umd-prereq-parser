@@ -2,7 +2,7 @@
 
 The model can only emit strings in the DSL grammar: Outlines turns the Lark grammar at
 prereq.llm.dsl.GRAMMAR_PATH into a token mask (llguidance backend), applied at every step of
-greedy decoding. Swap in Keegan's prereq.lark by changing GRAMMAR_PATH; nothing here changes.
+greedy decoding. GRAMMAR_PATH is Keegan's src/prereq/prereq.lark.
 A generation cut off by max_new_tokens can still be incomplete, so the output goes through the
 same repair step as free generation.
 """
