@@ -103,7 +103,7 @@ To compare two annotators, run `python -m prereq.eval.annotators --a data/gold/l
 
 ## Temporary parts
 
-- `src/prereq/eval/dsl_stub.py` stands in for `src/prereq/dsl.py` until Keegan merges the real parser. It defines the text syntax the tests use. The scorer switches to the real module the moment it exists. If the real syntax differs, the fixtures in `tests/fixtures/` fail first, and they get fixed to match.
+- `src/prereq/eval/dsl_stub.py` was the stand-in for `src/prereq/dsl.py` before Keegan's parser merged, and the scorer now uses the real one. The stub stays for two reasons: the scorer falls back to it if `dsl.py` is missing, and `tests/test_dsl.py` checks that the real parser gives the same trees as the stub on every formula in the repo.
 - The fixture sentences in `tests/fixtures/` are invented in catalog style. They are not real catalog text.
-- Transcript agreement runs on `src/prereq/eval/executor_stub.py` until Kshitij merges `executor.py`. The scorer picks up the real `dsl.py` as soon as it exists, and the real `executor.py` once both are there. Numbers produced with the stub executor are for testing only.
+- Transcript agreement runs on Kshitij's `src/prereq/executor.py` with the real `dsl.py`. `src/prereq/eval/executor_stub.py` is the fallback if either is missing, and `tests/test_executor.py` checks that the real executor gives the same verdicts as the stub on a few formulas. The two draw different random transcripts, so agreement numbers made while the stub was in use are not comparable with current ones. Quote agreement only from a run on current `main`.
 - The version pins in `pyproject.toml` were picked on Nov 19, 2026, and resolve together. If an install fails, say so in #general before changing a pin.
