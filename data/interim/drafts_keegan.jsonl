@@ -1,0 +1,50 @@
+{"id": "S0013", "draft": "OR(COURSE(BMGT231), COURSE(BMGT230), PERMISSION(DEPT))"}
+{"id": "S0015", "draft": "OR(AND(OR(COURSE(GEOL120), COURSE(GEOL100)), COURSE(MATH141), COURSE(GEOL110), COURSE(MATH140)), PERMISSION(DEPT))", "note": "Left-to-right rule: '. Or permission' ORs with everything before it, as in S0221/S0269."}
+{"id": "S0029", "draft": "AND(COURSE(STAT100,C-), OR(COURSE(INST201,C-), COURSE(INST301,C-), COURSE(BSOS233,C-)), OR(COURSE(INST126,C-), COURSE(GEOG276,C-)), OR(COURSE(AASP101,C-), COURSE(ANTH210,C-), COURSE(ANTH260,C-), COURSE(ECON200,C-), COURSE(ECON201,C-), COURSE(GEOG202,C-), COURSE(GVPT170,C-), COURSE(PSYC100,C-), COURSE(SOCY100,C-), COURSE(SOCY105,C-)), OR(COURSE(BSOS233,C-), COURSE(INST314,C-)))", "note": "BSOS233 appears in two groups; kept in both, as written."}
+{"id": "S0075", "draft": "AND(OR(COURSE(BMGT230,B-), COURSE(ECON321,B-), COURSE(ECON230,B-)), OR(COURSE(ECON305,C-), COURSE(ECON325,C-)), OR(COURSE(ECON306,C-), COURSE(ECON326,C-)))", "note": "First group is B-, the other two C-."}
+{"id": "S0089", "draft": "AND(COURSE(ECON326,C-), COURSE(ECON325,C-), OR(COURSE(ECON321,C-), COURSE(STAT401,C-)))"}
+{"id": "S0144", "draft": "AND(COURSE(BIOE120,C-), COURSE(CHEM231,C-), OTHER(MISC))", "note": "60 credits -> OTHER(MISC), as in S0004/S0376."}
+{"id": "S0148", "draft": "OR(COURSE(BSCI207), COURSE(BSCI392), COURSE(GEOL104), COURSE(GEOL204), COURSE(GEOL331), PERMISSION(DEPT))"}
+{"id": "S0150", "draft": "AND(COURSE(ENES220), COURSE(MATH241), OTHER(MISC))", "note": "'a course in linear algebra' names no code -> OTHER(MISC)."}
+{"id": "S0180", "draft": "AND(COURSE(ENES100), COURSE(PHYS260,CONC), PERMISSION(DEPT))"}
+{"id": "S0186", "draft": "OR(AND(COURSE(BSCI170), OR(COURSE(BSCI180), COURSE(BSCI171))), PERMISSION(DEPT))", "note": "Two different department permissions collapse to one PERMISSION(DEPT)."}
+{"id": "S0198", "draft": "AND(COURSE(MATH141,C-), COURSE(PHYS161,C-), COURSE(MATH241,CONC))", "note": "C- covers MATH141 and PHYS161 only, not the concurrent MATH241."}
+{"id": "S0204", "draft": "OR(COURSE(MATH140), COURSE(ENSP101), OTHER(MISC))", "note": "'or equivalent' -> OTHER(MISC), as in S0451."}
+{"id": "S0219", "draft": "OTHER(PROGRAM)", "note": "Admission to an honors program -> OTHER(PROGRAM)."}
+{"id": "S0233", "draft": "AND(COURSE(PHYS141), COURSE(MATH141), COURSE(MATH140), OR(COURSE(GEOL100), COURSE(GEOL120)))"}
+{"id": "S0239", "draft": "AND(COURSE(PSYC200), COURSE(PSYC300), OR(COURSE(MATH120), COURSE(MATH130), COURSE(MATH140)))"}
+{"id": "S0245", "draft": "AND(COURSE(BIOE120,C-), OTHER(MISC))", "note": "60 credits -> OTHER(MISC)."}
+{"id": "S0256", "draft": "PERMISSION(DEPT)", "note": "Either of two departments can give permission; both are PERMISSION(DEPT)."}
+{"id": "S0258", "draft": "OR(AND(COURSE(MATH140), OR(COURSE(GEOG123), COURSE(AOSC123), COURSE(GEOL123))), PERMISSION(DEPT))"}
+{"id": "S0261", "draft": "AND(OTHER(EXAM), OR(COURSE(BSCI160,C-), COURSE(BSCI170,C-)))", "note": "Math eligibility -> OTHER(EXAM), as in S0413. MATH120 is not a course requirement here."}
+{"id": "S0267", "draft": "AND(COURSE(ECON200,C-), COURSE(ECON201,C-), OR(COURSE(ECON300,C-), AND(COURSE(MATH241,C-), OTHER(MISC))))", "note": "'any statistics course' names no code -> OTHER(MISC). Check: does the C- also cover MATH241?"}
+{"id": "S0284", "draft": "AND(COURSE(BIOE340,C-,CONC), OTHER(MISC))"}
+{"id": "S0291", "draft": "AND(COURSE(ENAE324), COURSE(ENAE362), COURSE(ENAE311), COURSE(ENAE432))"}
+{"id": "S0292", "draft": "AND(COURSE(ECON325,C-), COURSE(ECON326,C-), OR(COURSE(ECON321,C-), COURSE(STAT401,C-)))"}
+{"id": "S0305", "draft": "OR(AND(COURSE(BSCI160,C-), OR(COURSE(BSCI180,C-), COURSE(BSCI161,C-))), AND(COURSE(PLSC110,C-), COURSE(PLSC111,C-)), AND(COURSE(PLSC112,C-), COURSE(PLSC113,C-)))", "note": "Capital AND binds tighter than OR. C- applied to the bracketed BSCI courses too, as in S0004. Worth ticking ambiguous?"}
+{"id": "S0306", "draft": "AND(OR(AND(COURSE(BSCI160), COURSE(BSCI161)), COURSE(BSCI106)), OR(COURSE(MATH130), COURSE(MATH136), COURSE(MATH140)))", "note": "Left-to-right: (160 and 161, or 106) and a math course."}
+{"id": "S0309", "draft": "AND(COURSE(INST201,C-), COURSE(INST126,C-), COURSE(MATH115,C-), COURSE(PSYC100,C-), COURSE(INST364,C-))"}
+{"id": "S0310", "draft": "AND(COURSE(NFSC380,C-), COURSE(NFSC440,C-), PERMISSION(DEPT))"}
+{"id": "S0320", "draft": "AND(OR(COURSE(BSCI361,C-), COURSE(BSCI370,C-)), OR(COURSE(MATH136,C-), COURSE(MATH140,C-)))"}
+{"id": "S0353", "draft": "OR(COURSE(MATH115), OTHER(MISC), PERMISSION(DEPT))"}
+{"id": "S0357", "draft": "AND(COURSE(BIOE120,C-), OTHER(MISC))", "note": "60 credits -> OTHER(MISC)."}
+{"id": "S0375", "draft": "AND(COURSE(ECON200,C-), COURSE(ECON201,C-), OR(COURSE(MATH120,C-), COURSE(MATH130,C-), COURSE(MATH136,C-), COURSE(MATH140,C-)))"}
+{"id": "S0406", "draft": "AND(OR(COURSE(ECON230,C-), COURSE(ECON321,C-), COURSE(BMGT230,C-), COURSE(STAT400,C-)), OR(COURSE(ECON305,C-), COURSE(ECON325,C-)), OR(COURSE(ECON306,C-), COURSE(ECON326,C-)), WILD(ECON,400,499))", "note": "'3 credits from ECON400-499' read as one course in that range. Check this reading."}
+{"id": "S0431", "draft": "AND(COURSE(SPHL100,C-), OTHER(MISC))", "note": "'any KNES Core course' names no code -> OTHER(MISC)."}
+{"id": "S0447", "draft": "OTHER(MISC)", "note": "Approved learning proposal -> OTHER(MISC), as in the other 'learning proposal approved' label."}
+{"id": "S0454", "draft": "OTHER(MISC)", "note": "No fixed requirement -> OTHER(MISC). Probably worth ticking ambiguous."}
+{"id": "S0501", "draft": "OR(AND(COURSE(CHEM272), COURSE(CHEM271)), AND(COURSE(CHEM276), COURSE(CHEM277)))"}
+{"id": "S0539", "draft": "AND(OR(COURSE(INST126,C-), COURSE(GEOG276,C-), COURSE(BSOS233,C-)), COURSE(STAT100,C-), OR(COURSE(AASP101,C-), COURSE(ANTH210,C-), COURSE(ANTH260,C-), COURSE(ECON200,C-), COURSE(ECON201,C-), COURSE(GEOG202,C-), COURSE(GVPT170,C-), COURSE(PSYC100,C-), COURSE(SOCY100,C-), COURSE(SOCY105,C-)))"}
+{"id": "S0392", "draft": "AND(OR(COURSE(MATH120), COURSE(MATH140)), COURSE(BMGT340))"}
+{"id": "S0404", "draft": "AND(OR(COURSE(MATH240), COURSE(MATH341), COURSE(MATH461), COURSE(ENEE290)), OR(COURSE(ENEE467), COURSE(CMSC420)))"}
+{"id": "S0420", "draft": "OR(COURSE(STAT401,C-), COURSE(STAT420,C-))"}
+{"id": "S0422", "draft": "AND(COURSE(BSCI160), COURSE(BSCI170))"}
+{"id": "S0437", "draft": "OR(AND(COURSE(NFSC100,CONC), PERMISSION(INSTR)), OTHER(MISC))", "note": "Left-to-right semicolon rule. The department likely meant (NFSC100 or comparable) and permission; consider ticking ambiguous."}
+{"id": "S0442", "draft": "OR(COURSE(BSCI222,C-), COURSE(HLSC322,C-))"}
+{"id": "S0459", "draft": "OR(COURSE(PSYC123), PERMISSION(INSTR))", "note": "The resume is part of how permission is asked for, not a separate requirement."}
+{"id": "S0462", "draft": "AND(COURSE(CHBE424,C-), COURSE(CHBE426,C-), COURSE(CHBE440,C-), PERMISSION(INSTR))"}
+{"id": "S0484", "draft": "AND(OR(COURSE(CHEM135), OTHER(MISC)), PERMISSION(DEPT))", "note": "Left-to-right: (CHEM135 or comparable) and department permission."}
+{"id": "S0496", "draft": "AND(COURSE(BIOE120), COURSE(CHBE302), COURSE(CHBE440), PERMISSION(INSTR))"}
+{"id": "S0515", "draft": "OR(COURSE(NEUR200,C-), COURSE(BSCI207,C-), COURSE(BSCI330,C-), COURSE(BSCI331,C-))"}
+{"id": "S0516", "draft": "OR(COURSE(MATH120), COURSE(MATH130), COURSE(MATH136), COURSE(MATH140), COURSE(MATH220))"}
+{"id": "S0517", "draft": "OR(AND(COURSE(BIOM301), COURSE(ENST360)), OTHER(MISC), PERMISSION(DEPT))", "note": "'or equivalent courses' -> OTHER(MISC)."}
