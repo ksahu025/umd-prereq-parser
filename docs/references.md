@@ -26,6 +26,7 @@ Used as libraries, not copied. Versions are pinned in `pyproject.toml`.
 | llguidance (Outlines' grammar backend) | https://github.com/guidance-ai/llguidance | `src/prereq/llm/constrained.py` |
 | PyYAML | https://pyyaml.org | `src/prereq/llm/config.py` |
 | Lark | https://github.com/lark-parser/lark | `src/prereq/dsl.py` |
+| Streamlit | https://streamlit.io | `app/demo.py` |
 | Requests, Beautiful Soup | https://requests.readthedocs.io, https://www.crummy.com/software/BeautifulSoup/ | `src/prereq/data/scrape.py`, `src/prereq/data/extract.py` |
 | PEFT, TRL, Transformers, Accelerate, Datasets | https://huggingface.co | `src/prereq/llm/` |
 
