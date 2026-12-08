@@ -195,6 +195,11 @@ def main():
     heldout = a.heldout.split(",")
     if len(heldout) != 4:
         ap.error("need exactly 4 held out departments")
+    if not V0.exists() or not _jsonl(V0):
+        raise SystemExit(
+            f"{V0} is missing or empty, so there is nothing to sample. "
+            "Run `python -m prereq.data.extract` on the raw pages first. Nothing was written."
+        )
     hard = [h["text"] for h in _jsonl(HARD)] if HARD.exists() else []
     rows, splits, removed = sample(_jsonl(V0), hard, heldout, a.seed, BASELINE_DEPTS)
 

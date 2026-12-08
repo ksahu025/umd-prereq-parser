@@ -53,8 +53,15 @@ def extract(html):
 
 
 def main():
+    pages = sorted(RAW.glob("*.html"))
+    if not pages:
+        # Without this, a clone that has no raw pages writes empty files over the tracked catalog.
+        raise SystemExit(
+            f"No saved pages in {RAW}. Download raw/ from the shared Drive folder first. "
+            "Nothing was written."
+        )
     seen = {}
-    for page in sorted(RAW.glob("*.html")):
+    for page in pages:
         for row in extract(page.read_text(encoding="utf-8")):
             seen.setdefault(row["code"], row)  # cross-listed courses can show up on two pages
     COURSES.parent.mkdir(parents=True, exist_ok=True)

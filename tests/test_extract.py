@@ -1,5 +1,6 @@
 import pytest
 
+from prereq.data import extract as extract_module
 from prereq.data.extract import extract
 
 PRE = "<strong>Prerequisite:</strong> "
@@ -72,3 +73,16 @@ def test_extract_courses():
 def test_markup_change_fails_loudly():
     with pytest.raises(ValueError):
         extract("<html><body><p>nothing here</p></body></html>")
+
+
+def test_no_raw_pages_leaves_the_catalog_alone(tmp_path, monkeypatch):
+    courses, sentences = tmp_path / "courses.jsonl", tmp_path / "sentences_v0.jsonl"
+    courses.write_text("tracked courses\n")
+    sentences.write_text("tracked sentences\n")
+    monkeypatch.setattr(extract_module, "RAW", tmp_path / "no_such_raw_dir")
+    monkeypatch.setattr(extract_module, "COURSES", courses)
+    monkeypatch.setattr(extract_module, "SENTENCES", sentences)
+    with pytest.raises(SystemExit, match="No saved pages"):
+        extract_module.main()
+    assert courses.read_text() == "tracked courses\n"
+    assert sentences.read_text() == "tracked sentences\n"

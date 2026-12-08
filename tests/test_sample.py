@@ -1,7 +1,11 @@
 import hashlib
 import random
+import sys
 from collections import Counter
 
+import pytest
+
+from prereq.data import sample as sample_module
 from prereq.data.sample import bucket, sample, template
 
 DEPTS = [
@@ -136,3 +140,18 @@ def test_shared_text_follows_every_department_it_appears_under():
         rows = {r["text"]: r for r in sample(v0, [], HELDOUT, seed, baseline_depts=BASELINE)[0]}
         assert rows.get(base_twin, {}).get("split") != "test"
         assert rows.get(heldout_twin, {}).get("split") in (None, "test")
+
+
+def test_empty_input_leaves_the_splits_alone(tmp_path, monkeypatch):
+    v0, v1, splits = tmp_path / "v0.jsonl", tmp_path / "v1.jsonl", tmp_path / "splits.json"
+    v0.write_text("")
+    v1.write_text("tracked sentences\n")
+    splits.write_text("tracked splits\n")
+    monkeypatch.setattr(sample_module, "V0", v0)
+    monkeypatch.setattr(sample_module, "V1", v1)
+    monkeypatch.setattr(sample_module, "SPLITS", splits)
+    monkeypatch.setattr(sys, "argv", ["sample", "--heldout", "CHEM,BIOE,ENAE,ECON"])
+    with pytest.raises(SystemExit, match="nothing to sample"):
+        sample_module.main()
+    assert v1.read_text() == "tracked sentences\n"
+    assert splits.read_text() == "tracked splits\n"
