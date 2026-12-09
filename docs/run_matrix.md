@@ -20,13 +20,16 @@ the initialisation and batch order).
 | `lora` | `qwen2.5-0.5b`, `llama-3.2-1b` | 259 | 0 | 2 |
 | `lora_cd` | same adapters as `lora` | same | same | 14 |
 
-That is 15 adapters, about 2.5 T4 hours at the default settings (estimate, to be replaced by
-the times in each adapter's `run_info.json`). If time runs short, cut seeds 1 and 2 at N = 50
+That is 14 adapters (12 for the main model, 1 each for the other two; `lora_cd` reuses them
+and trains nothing) and 40 prediction files per split. Training takes about 2.5 T4 hours at the
+default settings. That is an estimate: section 6 has a marked TBD for the real times from each
+adapter's `run_info.json`. If time runs short, cut seeds 1 and 2 at N = 50
 and 100 first; never cut N = 259 for the main model, since Table 3 uses the largest N.
 
-Few-shot runs at N = 259 need gold. Until `gold_v1.jsonl` lands, few-shot uses Madhur's drafts
-for the 38 train sentences they cover, and the file is named `n38`. Those runs are for checking
-the pipeline on dev, not for the report.
+Runs read `data/gold/gold_v1.jsonl`. As of Dec 8 it labels 144 of the 259 train sentences, so
+N = 50 and 100 can run now, but N = 200 and 259 (and so every few-shot run at N = 259 and the
+other two models' adapters) wait until the remaining train labels are in and gold is frozen.
+Runs made before the freeze are for checking the pipeline, not for the report.
 
 ## Commands
 
@@ -67,12 +70,14 @@ running test. Change settings in `configs/*.yaml`, not in the code, and say so i
 | Learning rate, schedule | 2e-4, cosine, 5% warmup | `configs/lora.yaml` |
 | Epochs, minimum steps | 5, 60 (so N = 50 still trains) | `configs/lora.yaml` |
 | Batch | 4 x 2 accumulation | `configs/lora.yaml` |
-| Grammar | `src/prereq/llm/grammars/prereq_stub.lark` until Keegan's `prereq.lark` | `src/prereq/llm/dsl.py` |
+| Grammar | `src/prereq/prereq.lark` (Keegan's, schema v1) | `src/prereq/llm/dsl.py` |
 
 ## Status
 
 | Run | Status |
 | --- | --- |
 | Pipeline on a tiny model (`make llm-smoke`) | Passes on CPU. |
-| Few-shot, dev, main model | Not run yet: needs a machine that can download the model (Colab). |
-| LoRA, LoRA + grammar | Blocked on `data/gold/gold_v1.jsonl`. |
+| Pipeline against the real DSL and grammar | Passes (`make smoke`, `make llm-smoke`), Dec 8. |
+| Few-shot, dev, main model | Ran on Colab T4 on Dec 6 with draft labels: 73 of 80 valid. Pipeline check only. |
+| N = 50 and 100 (all systems, main model) | Can run now on Colab; gold covers 144 of 259 train sentences. |
+| N = 200 and 259, other two models | Wait for the remaining train labels and the gold freeze. |

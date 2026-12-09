@@ -22,7 +22,7 @@ Few-shot examples come from the train split only. `data.train_examples` filters 
 | `qwen2.5-0.5b` | `Qwen/Qwen2.5-0.5B-Instruct` | 0.49B | Apache 2.0 | Fallback, and the size comparison |
 | `llama-3.2-1b` | `meta-llama/Llama-3.2-1B-Instruct` | 1.24B | Llama 3.2 Community License (gated: accept it on the model page once) | A second model family |
 
-Why these. The project caps models below 1.5B parameters and runs them locally. The output is code-like (nested function calls with fixed names), which is what a code model is trained on, so the 1.5B Qwen coder is the main model. The 0.5B Qwen is the fallback if the 1.5B is too slow or too big on a T4, and it shows the effect of size within one family. Llama 3.2 1B checks whether the results hold for another family. All three are instruct models with chat templates, which the prompts use.
+Why these. The course limits models to about 1.5 billion parameters or fewer, run locally. The output is code-like (nested function calls with fixed names), which is what a code model is trained on, so the 1.5B Qwen coder is the main model. The 0.5B Qwen is the fallback if the 1.5B is too slow or too big on a T4, and it shows the effect of size within one family. Llama 3.2 1B checks whether the results hold for another family. All three are instruct models with chat templates, which the prompts use.
 
 ## Hardware
 
@@ -78,8 +78,8 @@ predict(["Minimum grade of C- in CMSC216 and CMSC250."], system="lora_cd",
 
 The model is loaded once and cached, so later calls in the same process are fast.
 
-## When Keegan's DSL lands
+## Keegan's DSL (merged)
 
 - `src/prereq/dsl.py`: nothing to do. `prereq.llm.dsl` uses whatever the scorer uses (`prereq.eval._dsl`), so outputs are checked against the real parser from then on.
-- `src/prereq/prereq.lark`: change `GRAMMAR_PATH` in `src/prereq/llm/dsl.py` (the commented line). Outlines' llguidance backend reads Lark syntax but not every Lark feature; run `make llm-smoke` after the swap, and if it fails keep `grammars/prereq_stub.lark` in step with the real syntax instead.
+- `src/prereq/prereq.lark`: done. `GRAMMAR_PATH` in `src/prereq/llm/dsl.py` points at it, and `make llm-smoke` passes with it under llguidance. `grammars/prereq_stub.lark` is kept only for reference.
 - If the text syntax changes (not just the parser), update `SPEC` in `src/prereq/llm/dsl.py` and the renderer in `postprocess.py`, then rerun the tests.
