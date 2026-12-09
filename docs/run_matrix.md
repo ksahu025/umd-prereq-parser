@@ -22,8 +22,8 @@ the initialisation and batch order).
 
 That is 14 adapters (12 for the main model, 1 each for the other two; `lora_cd` reuses them
 and trains nothing) and 40 prediction files per split. Training takes about 2.5 T4 hours at the
-default settings. That is an estimate: section 6 has a marked TBD for the real times from each
-adapter's `run_info.json`. If time runs short, cut seeds 1 and 2 at N = 50
+default settings. That was an estimate: the real times, from each adapter's `run_info.json`, are in
+section 6 (14 adapters in 51 minutes, the whole matrix about 3.8 T4 hours). If time runs short, cut seeds 1 and 2 at N = 50
 and 100 first; never cut N = 259 for the main model, since Table 3 uses the largest N.
 
 Runs read `data/gold/gold_v1.jsonl`. As of Dec 8 it labels 144 of the 259 train sentences, so
