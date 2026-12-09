@@ -14,7 +14,7 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 SYSTEM = os.environ.get("PREREQ_SYSTEM", "lora_cd")
 MODEL = os.environ.get("PREREQ_MODEL", "qwen2.5-coder-1.5b")
-ADAPTER = os.environ.get("PREREQ_ADAPTER", f"adapters/{SYSTEM}__{MODEL}")
+ADAPTER = os.environ.get("PREREQ_ADAPTER", f"adapters/{MODEL}__n259__s0")  # release demo-adapter-v1
 GOLD = os.environ.get("PREREQ_GOLD")  # a JSONL to use instead of data/gold (tests use this)
 
 import json  # noqa: E402
