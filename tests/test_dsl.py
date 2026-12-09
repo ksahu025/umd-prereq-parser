@@ -23,6 +23,22 @@ def grammar_ok(s):
     return True
 
 
+def model_outputs_marked_invalid():
+    """Predictions the pipeline itself recorded as invalid (``"valid": false``).
+
+    These are raw model outputs kept as generated. A few pass the lenient stub but not the
+    real DSL (for example WILD(MATH,999,9999), a four-digit level), so they are scored as
+    invalid and must stay invalid under the real DSL.
+    """
+    out = set()
+    for f in ROOT.glob("experiments/preds/*.jsonl"):
+        for line in f.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            if row.get("valid") is False and isinstance(row.get("pred"), str):
+                out.add(row["pred"])
+    return out
+
+
 def formulas_in_repo():
     """Every gold label, prediction and fixture formula currently in the repo."""
     out = []
@@ -163,8 +179,9 @@ def test_course_codes_and_walk():
 def test_every_formula_in_the_repo_parses_and_prints_in_grammar_form():
     formulas = formulas_in_repo()
     assert formulas, "no labels or predictions found"
+    marked_invalid = model_outputs_marked_invalid()
     for s in formulas:
-        if not dsl_stub.is_valid(s):
+        if not dsl_stub.is_valid(s) or s in marked_invalid:
             assert not dsl.is_valid(s), s  # fixtures keep some invalid predictions on purpose
             continue
         assert dsl.is_valid(s), s
@@ -174,8 +191,9 @@ def test_every_formula_in_the_repo_parses_and_prints_in_grammar_form():
 
 def test_same_answers_as_the_stub_on_repo_formulas():
     """Everything scored so far was scored with the stub, so nothing may change underneath it."""
+    marked_invalid = model_outputs_marked_invalid()
     for s in formulas_in_repo():
-        if not dsl_stub.is_valid(s):
+        if not dsl_stub.is_valid(s) or s in marked_invalid:
             continue
         assert dsl.parse(s) == dsl_stub.parse(s), s
         assert dsl.canonical(s) == dsl_stub.canonical(s), s
