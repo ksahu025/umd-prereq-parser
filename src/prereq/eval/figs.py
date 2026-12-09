@@ -207,8 +207,13 @@ def learning_curve(rows, metric="equiv"):
         _draw_panel(axes[i], model, panel, metric, first=i == 0)
     n = max((r["n"] for r in rows), default=0)
     seeds = max((r["n_seeds"] for r in rows), default=0)
-    note = f"Test set, {n} sentences. Lines are means over {seeds} seed{'s' if seeds != 1 else ''}"
-    note += "; bars are one standard deviation across seeds." if metric == "equiv" else "."
+    single = any(r["n_seeds"] == 1 and r["n_train"] > 0 for r in rows)
+    if seeds <= 1:
+        note = f"Test set, {n} sentences. Every point is one run (seed 0)."
+    else:
+        note = f"Test set, {n} sentences. Points with bars are means over {seeds} seeds"
+        note += " (bar: one standard deviation)" if metric == "equiv" else ""
+        note += "; points without bars are one run (seed 0)." if single else "."
     fig.text(0.02, 0.965, note, color=INK2, fontsize=8.5, va="top", ha="left")
     fig.legend(handles=_handles(panels), loc="lower center", ncol=4, frameon=False, fontsize=8.5,
                labelcolor=INK2, bbox_to_anchor=(0.5, 0.0), handlelength=2.6)  # fmt: skip

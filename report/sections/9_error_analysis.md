@@ -1,22 +1,25 @@
 ## 9 Error analysis
 
-This section covers the rule parser on the 200 test sentences. It gets 170 right (85.0%, 95% interval 79.4 to 89.3), which leaves 30 errors. We coded all 30, not the ten per system the protocol asks for, giving each one category: the first in Table 5 that fits. The first coding was drafted by an LLM (Claude) before any learned system had predictions. [TBD: who reviewed it, how many rows changed, and how many of ten rows a second coder put in the same category.] [TBD after the runs: the same coding for few-shot prompting, LoRA and LoRA with a grammar, ten errors each from the N = 259, seed 0 run, drawn with `prereq.eval.errors --seed 0` so nobody picks the sentences.]
+This section covers all four systems on the 200 test sentences. Each system's best run is the one the protocol names: the single rule-parser run, and N = 259, seed 0 for the main model's few-shot, LoRA and LoRA + grammar systems. The rule parser gets 170 right (85.0%, 95% interval 79.4 to 89.3), which leaves 30 errors, and we coded all 30. For each learned system we coded ten errors drawn with `prereq.eval.errors --per-file 10 --seed 0`, so nobody picked the sentences. Few-shot has 88 errors in its run, and LoRA and LoRA + grammar have 29 each. Every error gets one category, the first in Table 5 that fits (`docs/error_taxonomy.md`). An LLM (Claude) drafted all 60 codings, the rule parser's before any learned system had predictions and the others after. [TBD: who reviewed them, how many rows changed, and how many of ten rows a second coder put in the same category.]
 
-**Table 5.** Errors of the rule parser on the test set by category, with one sentence each. Columns for the learned systems are added after the runs.
+Seed 0 is the best of the three seeds for LoRA and for the grammar (85.5% against means of 82.2 and 81.5, Section 8), so the learned-system columns describe the most favourable run. Ten rows per system is also a small sample, since one row is a tenth of a column. We lean on the counts only where the tool's automatic tags, which cover all the errors in a run and not only the ten, say the same thing.
 
-| Category | Errors | Example |
-| --- | --- | --- |
-| 1 Invalid output | 0 | None. Every output parses. |
-| 2 Gold problem | 1 | S0456, "... and CHEM237 or both CHEM231 and CHEM232": gold gives the "or both" part its own OR. |
-| 3 Scope | 4 | S0427, "MATH120 or MATH140, ENST200, GEOG306 or BIOM301": read as one flat OR. |
-| 4 Missing or extra course | 3 | S0472, "completed or be concurrently enrolled in CHEM135 and ... math eligibility of MATH120 or higher": CHEM135 is lost. |
-| 5 Grade | 3 | S0261, "minimum grade of a C- in either BSCI160 or BSCI170": the grade comes out as A. |
-| 6 Concurrent | 1 | S0317, "completed with a minimum grade of C-, or be concurrently enrolled, in INST341 or INST380": CONC is lost. |
-| 7 Count or range | 1 | S0159, "1 course in BCHM": the WILD(BCHM,100,999) is missing. |
-| 8 Non-course condition | 17 | S0002, "Permission of CMNS-Entomology (AGNR)": OTHER(MISC), not PERMISSION(DEPT). |
-| 9 Other | 0 | None. |
+**Table 5.** Errors by category. Rule parser: all 30 coded errors, and the ten of them drawn with `--per-file 10 --seed 0`, which is the sample the learned systems get. Few-shot, LoRA and LoRA + grammar: ten errors each from the main model's N = 259, seed 0 run. The example is a rule-parser error. These are draft codings.
 
-**Where the errors come from.** Finding the courses is not what fails. Over the whole test set the parser's code precision is 99.85% and its recall 99.7%, and in 27 of the 30 errors its course codes match the gold exactly. The trouble is the wording around them. Three patterns cover 23 errors.
+| Category | Rule parser, all 30 | Rule parser, 10 drawn | Few-shot | LoRA | LoRA + grammar | Example (rule parser) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 Invalid output | 0 | 0 | 5 | 2 | 0 | None. Every output parses. |
+| 2 Gold problem | 1 | 0 | 0 | 0 | 0 | S0456, "... and CHEM237 or both CHEM231 and CHEM232": gold gives the "or both" part its own OR. |
+| 3 Scope | 4 | 2 | 4 | 1 | 2 | S0427, "MATH120 or MATH140, ENST200, GEOG306 or BIOM301": read as one flat OR. |
+| 4 Missing or extra course | 3 | 1 | 0 | 1 | 1 | S0472, "completed or be concurrently enrolled in CHEM135 and ... math eligibility of MATH120 or higher": CHEM135 is lost. |
+| 5 Grade | 3 | 1 | 0 | 0 | 1 | S0261, "minimum grade of a C- in either BSCI160 or BSCI170": the grade comes out as A. |
+| 6 Concurrent | 1 | 0 | 1 | 4 | 3 | S0317, "completed with a minimum grade of C-, or be concurrently enrolled, in INST341 or INST380": CONC is lost. |
+| 7 Count or range | 1 | 0 | 0 | 0 | 1 | S0159, "1 course in BCHM": the WILD(BCHM,100,999) is missing. |
+| 8 Non-course condition | 17 | 6 | 0 | 2 | 2 | S0002, "Permission of CMNS-Entomology (AGNR)": OTHER(MISC), not PERMISSION(DEPT). |
+| 9 Other | 0 | 0 | 0 | 0 | 0 | None. |
+| Total coded | 30 | 10 | 10 | 10 | 10 | |
+
+**Where the rule parser's errors come from.** Finding the courses is not what fails. Over the whole test set the parser's code precision is 99.85% and its recall 99.7%, and in 27 of the 30 errors its course codes match the gold exactly. The trouble is the wording around them. Three patterns cover 23 errors.
 
 Eleven are permission or program clauses no rule recognises. The permission rule wants the word "department" or "instructor", so "permission of BMGT-Robert H. Smith School of Business" and "permission of student's advisor" become OTHER(MISC), and the program rule knows "must be in" but not "accepted into".
 
@@ -25,6 +28,14 @@ Nine come from one phrase, "completed with a minimum grade of C- or be concurren
 Three are one bug: the grade pattern reads the article in "minimum grade of a C-" as the letter A (S0029, S0261, S0524). One training sentence, S0142, has it too.
 
 The other seven share no cause. In S0460 and S0472 a course next to a math-eligibility clause is dropped and only OTHER(EXAM) is left. S0406 turns "ECON400-499 course range" into the single course ECON400, which is not in the catalog.
+
+**What the learned systems get wrong.** Their errors differ from the rule parser's in kind. The rule parser fails mostly on non-course conditions (17 of 30, and 6 of its ten drawn), and the learned systems mostly do not: 2 of ten for LoRA, 2 for the grammar, none for few-shot. They fail on concurrent enrollment, which the rule parser mostly gets right. That is 4 of LoRA's ten rows and 3 of the grammar's, against none of the rule parser's ten and 1 of its 30. The tool's automatic tags cover every error and agree: `concurrent_mismatch` is on 6 of LoRA's 29 errors and 7 of the grammar's 29, against 1 of the rule parser's 30. Usually the model loses CONC in "completed with a minimum of C- or be concurrently enrolled in either ..." (S0069, S0275, S0284, S0317). That is the phrase behind nine of the rule parser's errors, but there CONC is right in seven of the nine and the damage is an extra OTHER(MISC). LoRA also invents CONC twice: S0109, "Must have completed INST301", comes out with it, and so does MATH115 in S0353.
+
+Invalid output is 5 of few-shot's ten rows and 2 of LoRA's. The tags put it on 28 of few-shot's 88 errors and 10 of LoRA's 29. In the seven rows we coded the output is still a formula, not plain text, with something in it that does not parse: a course code with an extra letter (ENEES232 for ENES232, S0463); a name where a code belongs (COURSE(LINEARALGEBRA) for "a course in linear algebra", where the gold is OTHER(MISC), S0150); a label the formula language does not have (PERMISSION(SUPERVISOR) and PERMISSION(HONORS) for "permission of supervisor and honors faculty", S0210, from both few-shot and LoRA); and INTERMEDIATE written where a grade goes (S0260). The grammar removes the category, and none of its ten rows is invalid. Its answers to those sentences are still wrong. S0210 becomes AND(PERMISSION(INSTR), OTHER(MISC)) against a gold of AND(PERMISSION(INSTR), PERMISSION(DEPT)), and S0260 gets CONC on every course. The grammar also adds a grade where the gold has none: in S0288 and S0405 the clause "a grade of C- or better in the prerequisites is required for CMNS majors" is read as a grade, and C- appears on every course the grammar writes. The tags show `grade_added` on 4 of the grammar's 29 errors and on none of LoRA's.
+
+Scope is few-shot's problem: 4 of its ten rows, and `structure` on 30 of its 88 errors. It reads "INST201, INST126, and STAT100" as a choice (S0226) and drops the OR in "BSCI330 or (BSCI331 and BSCI332)" (S0206). LoRA has 1 scope row in ten but `structure` on 8 of its 29 errors, so the ten rows understate it. The grammar has 2 rows and 4 tags. The semicolon sentences that mix "and" and "or" cause most of these (S0251 for LoRA, S0306 and S0399 for the grammar, S0001 for few-shot), which is the precedence problem Sections 3 and 5 describe.
+
+**Shared errors.** At seed 0 the rule parser and LoRA get 30 and 29 sentences wrong but only 10 of them are the same sentences, and the rule parser and the grammar share 11. LoRA and the grammar share 22 of their 29. Ten sentences are wrong in all four systems: S0069, S0159, S0186, S0210, S0260, S0275, S0317, S0406, S0427 and S0460. Four of the ten are flagged ambiguous in the gold (S0210, S0260, S0406, S0427) and three are the "or be concurrently enrolled" phrase (S0069, S0275, S0317). The ambiguous flag covers 22 of the 200 test sentences, but it is on 6 of the rule parser's 30 errors, 8 of LoRA's 29, 7 of the grammar's 29 and 18 of few-shot's 88. Some of what we count as error is the labels' own uncertainty (Section 11).
 
 **What we did not change.** We did not edit the rules after seeing the test errors. `rules_v1` is the version scored in Table 3, and the "a C-" bug is still in it. [TBD if a fixed parser is run: report it as its own row next to `rules_v1`.]
 
