@@ -226,9 +226,17 @@ def main(argv=None):
     ap.add_argument("--out", default="report/figs")
     ap.add_argument("--metric", default="equiv", choices=METRICS)
     ap.add_argument("--formats", nargs="+", default=["png", "svg"])
+    ap.add_argument(
+        "--hide",
+        nargs="*",
+        default=[],
+        metavar="MODEL",
+        help="leave these model names out of the figure (they stay in curve.csv)",
+    )
     args = ap.parse_args(argv)
 
-    fig = learning_curve(read_curve(args.curve), args.metric)
+    rows = [r for r in read_curve(args.curve) if r["model"] not in args.hide]
+    fig = learning_curve(rows, args.metric)
     if fig is None:
         print("no LoRA runs in curve.csv yet, skipping the learning curve", file=sys.stderr)
         return 0

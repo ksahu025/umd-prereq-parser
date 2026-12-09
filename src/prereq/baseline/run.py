@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from prereq.baseline.rules import parse_rules
+from prereq.baseline.tokenize import VERSIONS
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -21,7 +22,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="all",
         help="split to write (default: all)",
     )
-    parser.add_argument("--version", default="rules_v1", help="baseline model version")
+    parser.add_argument(
+        "--version",
+        default="rules_v1",
+        choices=VERSIONS,
+        help="rule parser version (default: rules_v1)",
+    )
     parser.add_argument(
         "--out-dir",
         type=Path,
@@ -54,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
             identifier = _row_id(source)
             if selected_ids is not None and identifier not in selected_ids:
                 continue
-            prediction = parse_rules(source["text"])
+            prediction = parse_rules(source["text"], args.version)
             rows.append(
                 {
                     "id": identifier,

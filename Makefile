@@ -45,12 +45,14 @@ baseline demo:
 
 # Scores every file in experiments/preds/ (runs.csv, curve.csv, by_group.csv), then writes the
 # results tables (table3_main.md, table4_groups.md) and report/figs/learning_curve.{png,svg}.
+# The figure leaves out rules_v2 (the post-hoc fix of one bug, see report Section 9): two dashed
+# lines 1.5 points apart cannot be told apart. Table 3 and curve.csv keep both rows.
 eval:
 	@test -f data/gold/gold_v1.jsonl || { echo "data/gold/gold_v1.jsonl does not exist yet, skipping eval"; exit 0; }; \
 	$(PY) -m prereq.eval.curve --preds experiments/preds --gold data/gold/gold_v1.jsonl \
 		--split test --universe data/catalog/courses.jsonl --splits data/gold/splits.json \
 		--by bucket dept heldout --transcripts 500 --out experiments/results && \
 	$(PY) -m prereq.eval.tables --results experiments/results && \
-	$(PY) -m prereq.eval.figs --curve experiments/results/curve.csv --out report/figs
+	$(PY) -m prereq.eval.figs --curve experiments/results/curve.csv --out report/figs --hide rules_v2
 
 all: data baseline llm eval

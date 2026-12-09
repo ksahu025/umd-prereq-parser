@@ -13,7 +13,7 @@ A hand-written parser that turns a UMD prerequisite sentence into a formula in o
 | `rules.py` | Applies rules R1 to R24 to the tokens and writes a canonical formula |
 | `run.py` | Writes a predictions file in the format the scorer reads |
 
-`parse_rules(text)` never raises. It returns `None` only if nothing parses, and every output is checked with `dsl.is_valid` before it is returned.
+`parse_rules(text)` never raises on any text. It returns `None` only if nothing parses, and every output is checked with `dsl.is_valid` before it is returned. The optional `version` argument (`rules_v1`, the default, or `rules_v2`) is the one thing it refuses: an unknown version raises `ValueError`.
 
 ## Development data
 
@@ -132,6 +132,27 @@ R1 follows the agreed guideline: semicolon clauses combine left to right. On som
 | 23 | Course codes are separate links on the page, so raw text reads "( MATH240 , MATH341 )" | `textnorm.clean_text` fixes the spacing before tokenizing |
 | 24 | ENEE456, CMSC456, MATH456 share one sentence | Cross-listing creates exact duplicates. The template rule in `sample.py` should keep them in one split |
 
+## rules_v2: one bug fixed after the test errors were read
+
+`rules_v1` above is the version scored first and reported as the baseline. While coding its test errors (Section 9 of the report) we found that an article in front of the grade letter was read as the letter A: "minimum grade of a C-" gave grade A, and so did "minimum of a C-". `rules_v2` makes the two grade patterns in `tokenize.py` skip a lowercase "a" or "an" there (`_GRADE_RE_V2`, `_LEADING_MINIMUM_RE_V2`). Nothing else differs. A capital A is still a grade, so "grade of A" parses as before.
+
+| Check | Result |
+| --- | --- |
+| Labelled sentences (train, dev, test) whose output changes | 4 of 539: S0029, S0261, S0524 (test) and S0142 (train) |
+| Sentences with "grade of" or "minimum of" followed by "a" or "an" and a grade letter | the same four |
+| Test equivalence | 173 of 200 = 86.5% (81.1, 90.6), against 170 = 85.0% for `rules_v1` |
+| Test sentences that change from right to wrong | none |
+| Dev predictions that change | none |
+
+`tests/test_rules.py` pins both behaviours: `rules_v1` keeps the bug, so its predictions stay reproducible, and each committed prediction file must match a fresh parse. `rules_v2` adds 37 tests (85 across `test_tokenize.py`, `test_rules.py` and `test_run.py`, up from 48).
+
+| File | Rows | Valid | None |
+| --- | --- | --- | --- |
+| `experiments/preds/regex__rules_v2__n0__s0__dev.jsonl` | 80 | 80 | 0 |
+| `experiments/preds/regex__rules_v2__n0__s0__test.jsonl` | 200 | 200 | 0 |
+
+It is reported in its own row of Table 3 because it was made after the test errors had been read, so its extra 1.5 points are not an estimate for new text. The other gaps listed below were left alone for the same reason. `make eval` leaves `rules_v2` out of the learning-curve figure (`--hide rules_v2`) because the two dashed lines would sit 1.5 points apart.
+
 ## How to run
 
 Predictions for a split, once `sentences_v1.jsonl` and `splits.json` exist:
@@ -140,7 +161,7 @@ Predictions for a split, once `sentences_v1.jsonl` and `splits.json` exist:
 python -m prereq.baseline.run --data data/interim/sentences_v1.jsonl --splits data/gold/splits.json --split test
 ```
 
-This writes `experiments/preds/regex__rules_v1__n0__s0__test.jsonl`. Use `--split dev` for the dev file. The script prints counts only, never sentence text.
+This writes `experiments/preds/regex__rules_v1__n0__s0__test.jsonl`. Use `--split dev` for the dev file. Add `--version rules_v2` for the fixed parser; it writes `regex__rules_v2__...` and leaves the `rules_v1` files alone. The script prints counts only, never sentence text.
 
 Inspect the rules on any sentence file:
 

@@ -55,6 +55,20 @@ _LEADING_MINIMUM_RE = re.compile(
     r"minimum of ([A-D][+-]?)(?: or better| or higher)?(?=\s|[;,.)]|$)",
     re.IGNORECASE,
 )
+# rules_v2 differs from rules_v1 in these two patterns only. Both skip a lowercase article
+# ("a", "an") in front of the grade letter. rules_v1 reads the article as the letter A, so
+# "minimum grade of a C-" and "minimum of a C-" both come out as grade A. A real grade letter
+# is uppercase, so "grade of A" still parses.
+_GRADE_RE_V2 = re.compile(
+    r"(?:a )?(?:minimum )?grade(?: of)? (?:(?-i:an?) )?([A-D][+-]?)"
+    r"(?: or better| or higher)?(?=\s|[;,.)]|$)",
+    re.IGNORECASE,
+)
+_LEADING_MINIMUM_RE_V2 = re.compile(
+    r"minimum of (?:(?-i:an?) )?([A-D][+-]?)(?: or better| or higher)?(?=\s|[;,.)]|$)",
+    re.IGNORECASE,
+)
+VERSIONS = ("rules_v1", "rules_v2")
 _TRAILING_GRADE_RE = re.compile(
     r"with a ([A-D][+-]?) or (?:better|higher)\b",
     re.IGNORECASE,
@@ -85,8 +99,18 @@ _NUMBER_VALUES = {
 }
 
 
-def tokenize(text: str) -> list[Token]:
+def check_version(version: str) -> None:
+    """Raise ValueError for a parser version this module does not know."""
+    if version not in VERSIONS:
+        raise ValueError(f"unknown parser version {version!r}; use one of {VERSIONS}")
+
+
+def tokenize(text: str, version: str = "rules_v1") -> list[Token]:
     """Scan prerequisite text into ordered baseline tokens."""
+    check_version(version)
+    v2 = version == "rules_v2"
+    grade_re = _GRADE_RE_V2 if v2 else _GRADE_RE
+    minimum_re = _LEADING_MINIMUM_RE_V2 if v2 else _LEADING_MINIMUM_RE
     source = clean_text(text)
     tokens: list[Token] = []
     position = 0
@@ -139,13 +163,13 @@ def tokenize(text: str) -> list[Token]:
             position = match.end()
             continue
 
-        match = _LEADING_MINIMUM_RE.match(source, position)
+        match = minimum_re.match(source, position)
         if match:
             tokens.append(Token("GRADE", match.group(1).upper(), match.group(0)))
             position = match.end()
             continue
 
-        match = _GRADE_RE.match(source, position)
+        match = grade_re.match(source, position)
         if match:
             tokens.append(Token("GRADE", match.group(1).upper(), match.group(0)))
             position = match.end()

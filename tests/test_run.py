@@ -118,3 +118,23 @@ def test_no_matching_rows_is_an_error(tmp_path):
                 "test",
             ]
         )
+
+
+def test_version_flag_writes_a_file_named_for_that_version(tmp_path):
+    data = tmp_path / "sentences.jsonl"
+    _write_jsonl(data, [{"id": "S1", "text": "Minimum grade of a C- in MATH140"}])
+    expected_by_version = {"rules_v1": "COURSE(MATH140,A)", "rules_v2": "COURSE(MATH140,C-)"}
+    for version, expected in expected_by_version.items():
+        assert main(["--data", str(data), "--version", version, "--out-dir", str(tmp_path)]) == 0
+        path = tmp_path / f"regex__{version}__n0__s0__all.jsonl"
+        row = json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+        assert row["model"] == version
+        assert row["pred"] == dsl.canonical(expected)
+
+
+def test_unknown_version_is_refused(tmp_path):
+    data = tmp_path / "sentences.jsonl"
+    _write_jsonl(data, [{"id": "S1", "text": "MATH115"}])
+    with pytest.raises(SystemExit):
+        main(["--data", str(data), "--version", "rules_v3", "--out-dir", str(tmp_path)])
+

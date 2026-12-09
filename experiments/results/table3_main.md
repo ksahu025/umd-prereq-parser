@@ -1,6 +1,7 @@
 | System | Model | Train n | Seeds | Valid % | Exact % | Equivalent % (95% CI) | SD over seeds | Agreement % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Rule parser | rules_v1 | 0 | 1 | 100.0 | 85.0 | 85.0 (79.4, 89.3) |  | 95.5 |
+| Rule parser | rules_v2 | 0 | 1 | 100.0 | 86.5 | 86.5 (81.1, 90.6) |  | 96.0 |
 | Few-shot | llama-3.2-1b | 259 | 1 | 87.5 | 41.5 | 41.5 (34.9, 48.4) |  | 75.5 |
 | Few-shot | qwen2.5-0.5b | 259 | 1 | 72.0 | 30.5 | 31.0 (25.0, 37.7) |  | 61.7 |
 | Few-shot | qwen2.5-coder-1.5b | 259 | 1 | 86.0 | 54.5 | 56.0 (49.1, 62.7) |  | 77.9 |
