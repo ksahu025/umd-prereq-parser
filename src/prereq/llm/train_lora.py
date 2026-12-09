@@ -100,6 +100,9 @@ def train_one(model, n, seed, settings, gold_path=data.GOLD, out_dir=None):
         lora_dropout=settings["lora_dropout"], target_modules=settings["target_modules"],
         task_type="CAUSAL_LM",
     )  # fmt: skip
+    checkpointing = bool(settings.get("gradient_checkpointing", False))
+    if checkpointing:
+        base.enable_input_require_grads()  # lets gradients reach the adapters through checkpoints
     peft_model = get_peft_model(base, lora)
     rows = [encode(tok, e, settings["max_len"]) for e in examples]
     per_step = settings["batch_size"] * settings["grad_accum"]
@@ -112,6 +115,8 @@ def train_one(model, n, seed, settings, gold_path=data.GOLD, out_dir=None):
         weight_decay=settings.get("weight_decay", 0.0), lr_scheduler_type="cosine",
         logging_steps=10, save_strategy="no", report_to=[], seed=seed, data_seed=seed,
         fp16=cuda, use_cpu=not cuda, remove_unused_columns=False,
+        gradient_checkpointing=checkpointing,
+        gradient_checkpointing_kwargs={"use_reentrant": False} if checkpointing else None,
     )  # fmt: skip
     t0 = time.perf_counter()
     trainer = Trainer(model=peft_model, args=args, train_dataset=rows,

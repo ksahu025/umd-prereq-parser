@@ -12,8 +12,9 @@ train:
   epochs: 5
   min_steps: 60              # small sizes still get this many optimizer steps
   lr: 2.0e-4
-  batch_size: 4
-  grad_accum: 2
+  batch_size: 2              # 2 x 4 = 8 per step; 4 x 2 ran out of memory on a 16 GB T4
+  grad_accum: 4
+  gradient_checkpointing: true  # trades about 30% speed for activation memory on the T4
   max_len: 384
   warmup_ratio: 0.05
   weight_decay: 0.0
