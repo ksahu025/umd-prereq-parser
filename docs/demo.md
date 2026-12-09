@@ -17,21 +17,25 @@ Settings are environment variables, read at the top of `app/demo.py`:
 |---|---|---|
 | `PREREQ_SYSTEM` | `lora_cd` | which prediction files the Model source reads |
 | `PREREQ_MODEL` | `qwen2.5-coder-1.5b` | a key in `configs/models.yaml` |
-| `PREREQ_ADAPTER` | `adapters/<system>__<model>` | the LoRA adapter folder |
+| `PREREQ_ADAPTER` | `adapters/<model>__n259__s0` | the final LoRA adapter (GitHub release `demo-adapter-v1`) |
 | `PREREQ_GOLD` | unset | a JSONL to use instead of `data/gold` (the tests use this) |
 
 Formulas come from `data/gold/gold_v1.jsonl` once it exists, and until then from every
 `data/gold/labels_*.jsonl`. The Model source reads
 `experiments/preds/{system}__{model}__*.jsonl` and is switched off when there is neither a
-prediction file nor an adapter. To try it today with Monark's rules:
+prediction file nor an adapter. It uses the final run (largest N, seed 0), the run in Table 3.
+Predictions exist for dev and test sentences only; a train sentence in Model mode shows the gold
+label with a note. To see the rule parser instead:
 
 ```
 PREREQ_SYSTEM=regex PREREQ_MODEL=rules_v1 python -m streamlit run app/demo.py
 ```
 
-### Before going offline (only for live model output)
+### Live model output (not used by the demo)
 
-1. Download the adapter folder from our Drive (`adapters/`) into `adapters/` at the repo root.
+The demo reads prediction files and never loads the model. To run the model yourself:
+
+1. Download the adapter from the GitHub release `demo-adapter-v1` and unzip it into `adapters/`.
 2. Install the extra once with `python -m pip install -e ".[llm]"`.
 3. Load the base model once while online so it lands in the Hugging Face cache:
    `python -c "from transformers import AutoModelForCausalLM as M; M.from_pretrained('Qwen/Qwen2.5-Coder-1.5B-Instruct')"`.
@@ -58,10 +62,13 @@ Three things follow from the executor and are worth saying out loud if asked:
 2. **Precedence, 60 s.** Open `?course=CMSC132&src=gold`. The semicolons make this sentence
    ambiguous, and it is flagged. Tick only MATH140: the "Any one of these" group lists its
    options in amber. Any one of them fixes it.
-3. **Ranges, 45 s.** Open `?course=CMSC125&src=gold`. "MATH115 or higher" becomes a WILD
-   clause. Add MATH140 under Other courses: eligible.
-4. **A department the model never saw, 45 s.** Open `?course=CHEM136&src=gold` (CHEM is
-   held out). Tick In progress for CHEM135: it counts, because the catalog allows concurrent
-   enrolment. The math eligibility clause is an exam condition.
+3. **Where the model goes wrong, 45 s.** Open `?course=ENST453&src=model` (a test sentence).
+   The model reads "MATH120 or MATH140, ENST200, GEOG306 or BIOM301" as one long list. Tick
+   only MATH120: the model says eligible. Switch the source to Gold label: not yet, because
+   ENST200 and one of GEOG306 or BIOM301 are also needed. One misread comma changes the answer.
+4. **A department the model never saw, 45 s.** Open `?course=CHEM136&src=model` (CHEM is held
+   out, and the model gets this one right). Tick In progress for CHEM135: it counts, because the
+   catalog allows concurrent enrolment. The math eligibility clause is an exam condition.
 
-When the adapter lands, switch the source to Model on any of these to compare.
+Backup if asked about hallucination: `?course=CHEM403&src=model`. The sentence names no course,
+and the model invents CHEM101 and PHYS101.
