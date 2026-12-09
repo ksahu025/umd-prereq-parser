@@ -23,7 +23,7 @@ Settings are environment variables, read at the top of `app/demo.py`:
 Formulas come from `data/gold/gold_v1.jsonl` once it exists, and until then from every
 `data/gold/labels_*.jsonl`. The Model source reads
 `experiments/preds/{system}__{model}__*.jsonl` and is switched off when there is neither a
-prediction file nor an adapter. It uses the final run (largest N, seed 0), the run in Table 3.
+prediction file nor an adapter. It uses the final run (largest N, seed 0). Table 3 reports the mean over seeds 0, 1 and 2, and seed 0 is the best of the three (Section 8), so the demo shows the most favourable run.
 Predictions exist for dev and test sentences only; a train sentence in Model mode shows the gold
 label with a note. To see the rule parser instead:
 
