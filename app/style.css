@@ -1,79 +1,127 @@
-/* Injected once by app/demo.py. Every class is ours (pp-); .st-key-pp-left is the class
-   Streamlit derives from our own container key, so it is stable across versions. */
+/* Injected once by app/demo.py. "A catalog page, marked up", in Maryland colours: a black
+   masthead with a gold rule, the prerequisite sentence set like the catalog's own text on a
+   white sheet, its course codes marked by status, and the verdict answering it. Every class is
+   ours (pp-); the fonts are the ones Streamlit bundles, so nothing loads from the network. */
 
-.pp-topbar { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: #E21833;
-  z-index: 1000002; }
-.pp-overline { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; color: #4B5563; margin-bottom: 4px; }
-.pp-title { font-size: 2.25rem; font-weight: 700; line-height: 1.2; color: #111827;
-  margin-bottom: 8px; }
-.pp-subtitle { font-size: 1.0625rem; color: #4B5563; margin: 0 0 16px; }
-.pp-label { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; color: #4B5563; margin: 0 0 12px; }
-.pp-muted { color: #4B5563; }
-.pp-gap { margin-top: 16px; }
-/* The only Streamlit selector: its default top padding wastes a projector's first 100px. */
-[data-testid="stMainBlockContainer"] { padding-top: 3rem; }
+:root {
+  --pp-paper: #F3F3F3;
+  --pp-surface: #FFFFFF;
+  --pp-ink: #000000;
+  --pp-muted: #4D4D4D;
+  --pp-rule: #D6D6D6;
+  --pp-accent: #000000;
+  --pp-umd-red: #E21833;
+  --pp-umd-gold: #FFD200;
+  --pp-serif: "Source Serif", Georgia, serif;
+  --pp-mono: "Source Code Pro", ui-monospace, monospace;
+  --pp-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-.pp-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px;
-  margin-bottom: 16px; color: #111827; }
-.st-key-pp-left { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px;
-  padding: 20px; }
-.pp-card-head { font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; }
+/* The only Streamlit selectors, and only so the masthead reaches the top edge: drop the top
+   padding, make the fixed header strip see-through, and keep its sidebar arrow visible. */
+[data-testid="stMainBlockContainer"] { padding: 0 3rem 2rem; }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stExpandSidebarButton"] { color: #FFFFFF; }
+html, body { overflow-x: hidden; }  /* the full-bleed masthead is 100vw wide */
+
+.pp-topbar { position: fixed; top: 0; left: 0; right: 0; height: 4px;
+  background: var(--pp-umd-red); z-index: 1000002; }
+.pp-hero { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap;
+  gap: 8px 48px; margin: -16px calc(50% - 50vw) 16px; padding: 44px calc(50vw - 50%) 18px;
+  background: #000000; border-bottom: 4px solid var(--pp-umd-gold); }
+.pp-title { font-family: var(--pp-serif); font-size: 2.125rem; font-weight: 600;
+  line-height: 1.1; letter-spacing: -0.015em; color: #FFFFFF; margin: 0 0 6px;
+  animation: pp-rise 700ms var(--pp-ease) both; }
+.pp-subtitle { font-size: 1rem; line-height: 1.5; color: #D4D4D4;
+  animation: pp-rise 700ms 90ms var(--pp-ease) both; }
+.pp-credit { font-size: 0.9375rem; font-weight: 600; color: var(--pp-umd-gold);
+  animation: pp-rise 700ms 180ms var(--pp-ease) both; }
+@keyframes pp-rise { from { transform: translateY(10px); opacity: 0; } }
+.pp-h2 { font-size: 1.125rem; font-weight: 600; color: var(--pp-ink); margin: 8px 0 10px; }
+.pp-h2::after { content: ""; display: block; width: 32px; height: 3px; margin-top: 4px;
+  background: var(--pp-umd-gold); }
+.pp-h3 { font-size: 1.0625rem; font-weight: 600; color: var(--pp-ink); margin: 24px 0 8px; }
+.pp-muted { color: var(--pp-muted); }
+
+/* Hero: course, sentence, answer */
+.pp-course-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+  margin: 12px 0 4px; }
+.pp-course-code-lg { font-family: var(--pp-mono); font-size: 1rem; font-weight: 700;
+  color: #000000; background: var(--pp-umd-gold); padding: 2px 10px; border-radius: 6px; }
+.pp-course-title { font-family: var(--pp-serif); font-size: 1.5rem; font-weight: 600;
+  line-height: 1.2; color: var(--pp-ink); }
+.pp-tags { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; }
+.pp-tag { font-size: 0.875rem; color: var(--pp-muted); }
+.pp-sentence { font-family: var(--pp-serif); font-size: 1.25rem; line-height: 1.65;
+  color: var(--pp-ink); margin: 0 0 12px; padding: 16px 24px;
+  background: var(--pp-surface); border: 1px solid #E3E3E3; border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 16px 32px -16px rgba(0, 0, 0, 0.18); }
+
+.pp-block { background: var(--pp-surface); border: 1px solid var(--pp-rule); border-radius: 10px;
+  padding: 12px 20px; margin-bottom: 12px; color: var(--pp-ink); }
+.pp-block-head { font-size: 1.25rem; font-weight: 600; margin-bottom: 8px; }
 .pp-error { border-color: #9CA3AF; }
 
-/* Status colours: the only place colour means something. Always with a glyph and a word. */
+/* Status colours: the only place colour means something, always with an icon and a word. */
 .pp-s-met { color: #166534; background: #DCFCE7; border-color: #86EFAC; }
 .pp-s-missing { color: #991B1B; background: #FEE2E2; border-color: #FCA5A5; }
 .pp-s-option { color: #92400E; background: #FEF3C7; border-color: #FCD34D; }
 .pp-s-notneeded { color: #4B5563; background: #F3F4F6; border-color: #E5E7EB; }
-.pp-s-plain { color: #111827; background: #FFFFFF; border-color: #D1D5DB; }
+.pp-s-plain { color: var(--pp-ink); background: var(--pp-surface); border-color: var(--pp-rule); }
+.pp-t-met { color: #166534; }
+.pp-t-missing { color: #991B1B; }
+.pp-t-option { color: #92400E; }
+.pp-t-notneeded { color: #4B5563; }
 
-.pp-verdict { border-width: 1px; border-style: solid; }
-.pp-verdict-word { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; margin-bottom: 4px; }
-.pp-verdict-head { font-size: 1.5rem; font-weight: 600; line-height: 1.3; }
-.pp-verdict ul { margin: 12px 0 0; padding-left: 24px; }
-.pp-verdict li { font-size: 1rem; line-height: 1.5; color: #111827; margin-bottom: 4px; }
+.pp-icon { flex: none; width: 1em; height: 1em; vertical-align: -0.125em; }
 
-.pp-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px;
-  border: 1px solid; border-radius: 9999px; white-space: nowrap; line-height: 1.6;
-  font-family: "Source Code Pro", monospace; font-size: 0.95em; }
-.pp-glyph { font-family: inherit; font-weight: 700; }
+/* The verdict: the page's one moment of motion, when the answer changes. */
+.pp-verdict { animation: pp-settle 240ms var(--pp-ease); }
+.pp-verdict-head { display: flex; align-items: center; gap: 12px; font-family: var(--pp-serif);
+  font-size: 1.375rem; font-weight: 600; line-height: 1.25; }
+.pp-verdict-head .pp-icon { width: 1.5rem; height: 1.5rem; stroke-width: 2.5; }
+.pp-verdict ul { margin: 6px 0 0; padding-left: 40px; }
+.pp-verdict li { font-size: 1rem; line-height: 1.45; color: var(--pp-ink); margin-bottom: 2px; }
+@keyframes pp-settle { from { transform: translateY(6px); opacity: 0.6; }
+  to { transform: none; opacity: 1; } }
+
+.pp-pill { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px;
+  border: 1px solid; border-radius: 6px; white-space: nowrap; line-height: 1.5;
+  font-family: var(--pp-mono); font-size: 0.8em; font-weight: 600;
+  animation: pp-tint 240ms var(--pp-ease); }
+@keyframes pp-tint { from { background: var(--pp-surface); } }
 .pp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; }
 
-.pp-sentence { font-size: 1.125rem; line-height: 2; max-width: 75ch; margin: 0; }
-.pp-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.pp-badge { font-size: 0.875rem; padding: 2px 10px; border-radius: 9999px; background: #F3F4F6;
-  color: #374151; border: 1px solid #E5E7EB; }
-.pp-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.pp-pill-legend { font-family: inherit; font-size: 0.875rem; }
-.pp-legend .pp-sr { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-verdict, .pp-pill, .pp-title, .pp-subtitle, .pp-credit { animation: none; }
+}
 
-.pp-group { border-left: 3px solid #E5E7EB; padding-left: 12px; margin: 8px 0; }
-.pp-rail-met { border-left-color: #86EFAC; }
-.pp-rail-missing { border-left-color: #FCA5A5; }
-.pp-rail-option { border-left-color: #FCD34D; }
-.pp-rail-notneeded { border-left-color: #E5E7EB; }
-.pp-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-.pp-group-head .pp-pill { font-family: inherit; font-weight: 600; font-size: 0.9375rem; }
-.pp-count { font-size: 0.875rem; color: #4B5563; }
-.pp-kids { display: flex; flex-direction: column; gap: 4px; }
-.pp-leaf { display: flex; align-items: center; gap: 12px; padding: 4px 0; flex-wrap: wrap; }
-.pp-badge-status { display: inline-flex; gap: 4px; min-width: 7.5rem; padding: 2px 10px;
-  border: 1px solid; border-radius: 9999px; font-size: 0.875rem; font-weight: 600; }
-.pp-leaf-text { flex: 1; min-width: 12rem; font-size: 1rem; }
-.pp-code { font-family: "Source Code Pro", monospace; font-size: 0.85rem; color: #374151;
-  background: #F9FAFB; border: 1px solid #E5E7EB; padding: 2px 6px; border-radius: 6px;
-  overflow-wrap: anywhere; }
+/* Why: the clause tree, indented by nesting, no side rails */
+.pp-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 8px;
+  font-size: 0.875rem; }
+.pp-legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pp-group { margin: 4px 0; }
+.pp-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 3px 0; }
+.pp-group-title { font-weight: 600; font-size: 1rem; color: var(--pp-ink); }
+.pp-count { font-size: 0.875rem; color: var(--pp-muted); font-variant-numeric: tabular-nums; }
+.pp-kids { display: flex; flex-direction: column; padding-left: 28px; }
+.pp-status { display: inline-flex; align-items: center; gap: 6px; min-width: 7.5rem;
+  font-size: 0.875rem; font-weight: 600; }
+.pp-leaf { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 3px 0;
+  border-bottom: 1px solid #ECEEF2; }
+.pp-leaf-text { flex: 1; min-width: 12rem; font-size: 0.9375rem; color: var(--pp-ink); }
+.pp-leaf-notneeded .pp-leaf-text { color: var(--pp-muted); }
+.pp-code { font-family: var(--pp-mono); font-size: 0.8125rem; color: #374151;
+  background: #F1F3F6; padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
 
-.pp-course { display: flex; flex-direction: column; line-height: 1.3; }
-.pp-course-code { font-family: "Source Code Pro", monospace; font-weight: 600; color: #111827; }
+/* Your record */
+.pp-course { display: flex; flex-direction: column; line-height: 1.3; padding-bottom: 6px; }
+.pp-course-code { font-family: var(--pp-mono); font-weight: 600; color: var(--pp-ink); }
 .pp-course .pp-muted { font-size: 0.875rem; }
 .pp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.pp-chip { font-size: 0.875rem; padding: 2px 10px; border-radius: 9999px; background: #EFF6FF;
-  color: #1E40AF; border: 1px solid #BFDBFE; }
+.pp-chip { font-size: 0.875rem; padding: 2px 10px; border-radius: 6px; background: #FFFFFF;
+  border: 1px solid var(--pp-rule); color: var(--pp-ink); }
 
-.pp-footer { font-size: 0.875rem; color: #4B5563; margin-top: 32px; padding-top: 16px;
-  border-top: 1px solid #E5E7EB; line-height: 1.6; }
+.pp-footer { font-size: 0.8125rem; color: var(--pp-muted); margin-top: 24px; padding-top: 12px;
+  border-top: 1px solid var(--pp-rule); line-height: 1.6; }
