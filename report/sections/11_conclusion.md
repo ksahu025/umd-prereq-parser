@@ -1,0 +1,9 @@
+## 11 Conclusion and limits
+
+**What we showed.** [TBD after the runs: two sentences on whether a small local model, with or without a grammar, beats the rule parser, with the numbers and intervals from Table 3.] What we can say now is narrower. A rule parser written in about three hours reaches 85.0% equivalence (interval 79.4 to 89.3) on test sentences from departments it never saw, so a learned system has to clear that bar to justify its cost.
+
+**What we did not show.** The labels are the weakest part. All 200 test labels began as a draft by an LLM (Claude), and 199 were accepted as drafted; the one change, S0078, came after we had seen the rule parser's output. Claude reviewed Madhur's 100 test labels at her request, and the other 100 record no reviewer. The 90.0% agreement between two people (interval 83 to 94) was measured on 100 sentences from the training pool that no model drafted, so it says how hard the task is for people, not how often a drafted test label is wrong. The error coding found two gold problems among the 31 places where the parser and the gold disagreed (S0078 and S0456), but it cannot catch a label that the parser and the draft get wrong in the same way.
+
+With 200 test sentences the interval around one system is about ten points wide, and we ran no paired test, so a gap of a few points between two systems is not evidence. The equivalence check treats every OTHER(MISC) as the same condition, transcript agreement uses random transcripts and not real students, and everything comes from one catalog, UMD's undergraduate courses scraped in December 2026.
+
+**Next.** The three rule gaps in Section 9 cover 23 of the 30 errors and are the first thing to fix, with the new score reported next to the old one. After that, relabel a random sample of the test set from scratch with two people, so the label error rate is measured and not assumed.
