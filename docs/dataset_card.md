@@ -1,7 +1,6 @@
 # Dataset card: UMD prerequisite formulas
 
-Counts are as of December 8, 2026, with `gold_v1.jsonl` at 389 of 539 sentences. Rerun
-`python tools/build_gold.py` and update the Labels section when the last labels land.
+Counts are for the frozen `gold_v1.jsonl` (December 9, 2026): 539 of 539 sentences labelled.
 
 ## Summary
 
@@ -19,7 +18,7 @@ models on turning catalog text into checkable logic.
 | `data/interim/sentences_v1.jsonl` | 539 | the sampled sentences: id, course, dept, text, bucket, split, annotator, agreement |
 | `data/gold/splits.json` | | ids per split, the 4 held out departments, SHA256 of the test ids |
 | `data/gold/labels_<name>.jsonl` | | each annotator's accepted labels, with provenance |
-| `data/gold/gold_v1.jsonl` | 389 | the merged gold set: sentence fields plus gold, ambiguous, annotator and provenance |
+| `data/gold/gold_v1.jsonl` | 539 | the merged gold set: sentence fields plus gold, ambiguous, annotator and provenance |
 | `data/raw/scrape_log.csv` | 26 | url, status, time and SHA256 of each page fetched |
 
 Raw HTML is in the team Drive folder, not in git.
@@ -66,17 +65,22 @@ the leakage checks.
 
 ## Labels
 
-Formulas follow the annotation rules in report Section 3 and parse with `prereq.dsl`. Coverage now: test 200 of 200, train 144 of 259, dev 45 of 80. Labelled by Madhur
-(150), Dhruv (100), Kshitij (89) and Keegan (50); 39 rows are flagged ambiguous, meaning the text
-supports more than one reading and the formula records one of them.
+Formulas follow the labelling conventions in `docs/schema.md` and report Section 3, and parse
+with `prereq.dsl`. Every sentence is labelled: train 259, dev 80, test 200. Labelled by Madhur
+(150), Keegan (150), Dhruv (100), Kshitij (89) and Monark (50); 52 rows are flagged ambiguous,
+meaning the text supports more than one reading and the formula records one of them.
 
-How they were made: every one of the 389 gold rows started as a draft written by an LLM (Claude),
-and every one was accepted without edits (`draft_by` is `claude` and `edited` is false on all
-389). For Madhur's 150 rows the review was also done by Claude (`reviewed_by`); the other 239 do
-not record a reviewer. Separately, 100 pool sentences are being labelled twice from scratch, with
-no drafts, by two team members who do not see each other's labels. Their agreement, reported in
-report Section 3, measures how hard the task is for people; it does not recheck the drafted rows.
-The second labels are kept apart and never become gold.
+How they were made: 389 rows started as a draft written by an LLM (Claude): Madhur's 150,
+Dhruv's 100, Kshitij's 89 and 50 of Keegan's (`draft_by` is `claude`). One of them, S0078, was
+changed after review; the other 388 were accepted as drafted. For Madhur's 150 the review was also
+done by Claude (`reviewed_by`); the other drafted rows record no reviewer. The remaining 150 rows,
+Keegan's 100 agreement sentences and Monark's 50, were labelled from scratch with no draft.
+
+Agreement: Monark labelled Keegan's 100 agreement sentences a second time, blind and from scratch.
+The two labels are logically equivalent on 90 of 100 (95% CI 83 to 94%), 89 of them as identical
+strings; the 11 pairs that differ in text are in `docs/agreement_rows.csv`. This measures how
+hard the task is for people on sentences no model drafted; it does not recheck the drafted rows.
+Monark's second labels are kept apart and never become gold.
 
 ## Intended use
 
@@ -90,8 +94,8 @@ should check Testudo or an advisor.
 * The DSL drops what it cannot express: grades on "X or higher" ranges, conditions such as "in
   the preceding semester", and the content of free text conditions, which all become one
   `OTHER(MISC)`.
-* Labels inherit the drafting model's reading of hard sentences, especially semicolon lists,
-  which are folded left to right by rule.
+* The 389 drafted labels inherit the drafting model's reading of hard sentences, especially
+  semicolon lists, which are folded left to right by rule.
 * Some test sentences are one word away from a training sentence after masking (report
   Section 4, Leakage).
 

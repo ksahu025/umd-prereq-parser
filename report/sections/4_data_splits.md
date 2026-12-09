@@ -16,7 +16,7 @@
 
 **Leakage.** No test sentence appears under the parser's departments or shares a template with them or the hard cases, so the overlap Section 5 anticipates is zero. No pool sentence appears under a held out department, and with every number and grade masked too, no test sentence matches the pool or the parser's data. Templates are exact strings, though, and under that masking 43 test sentences (19 held out) are one word (inserted, deleted or replaced) from a pool sentence and 31 (15 held out) from the parser's data, most often one more or fewer listed course or "and" for "or". The pool shares templates with the parser's data (157 training and 55 dev sentences) and test has none of its five departments, so only test is free of them.
 
-**Table 1.** Dataset statistics by split, from `data/interim/sentences_v1.jsonl` before labelling. Totals count distinct templates and departments.
+**Table 1.** Dataset statistics by split, from `data/gold/gold_v1.jsonl`. Totals count distinct templates and departments.
 
 | Split | Sentences | Easy | Medium | Hard | Templates | Depts |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
