@@ -56,8 +56,10 @@ def arrow(x1, y1, x2, y2, label=None, lx=None, ly=None):
         'marker-end="url(#a)"/>'
     )
     if label:
-        text(lx if lx is not None else (x1 + x2) / 2, ly if ly is not None else (y1 + y2) / 2 - 6,
-             label, 12, "400", MUTED, "middle")
+        beside = lx is None and x1 == x2  # a caption on a vertical arrow sits beside it, not on it
+        text(x1 + 8 if beside else (lx if lx is not None else (x1 + x2) / 2),
+             ly if ly is not None else (y1 + y2) / 2 + (4 if beside else -6),
+             label, 12, "400", MUTED, "start" if beside else "middle")
 
 
 def line(x1, y1, x2, y2):
@@ -100,11 +102,11 @@ for y in ys:
     line(610, y + 35, 635, y + 35)
 line(635, 75, 635, 345)
 arrow(635, 210, 660, 210)
-box(660, 160, 150, 100, "Predictions", ["one JSONL file", "per run, named", "system__model__n__s"])
+box(660, 160, 166, 100, "Predictions", ["one JSONL file", "per run, named", "system__model__n__s"])
 
 # demo
-box(660, 310, 150, 70, "Demo app", ["executor checks a", "student transcript"])
-arrow(735, 260, 735, 310)
+box(660, 310, 166, 70, "Demo app", ["executor checks a", "student transcript"])
+arrow(743, 260, 743, 310)
 
 # scorer
 box(850, 120, 240, 180, "Scorer", [
@@ -114,7 +116,7 @@ box(850, 120, 240, 180, "Scorer", [
     "course-code precision, recall",
     "95% Wilson intervals",
 ])
-arrow(810, 210, 850, 210)
+arrow(826, 210, 850, 210)
 
 # gold labels to the scorer, drawn along the bottom
 line(115, 372, 115, 412)

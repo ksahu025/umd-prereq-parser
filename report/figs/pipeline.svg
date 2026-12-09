@@ -20,9 +20,9 @@
 <text x="34" y="340" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">labelled by the team,</text>
 <text x="34" y="360" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">100 sentences twice</text>
 <path d="M115 104 L115 150" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
-<text x="115.0" y="121.0" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">scrape</text>
+<text x="123" y="131.0" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">scrape</text>
 <path d="M115 250 L115 296" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
-<text x="115.0" y="267.0" font-size="12" font-weight="400" fill="#4B5563" text-anchor="middle">label</text>
+<text x="123" y="277.0" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">label</text>
 <rect x="270" y="40" width="340" height="70" rx="8" fill="#E0E7FF" stroke="#1E40AF" stroke-width="1.5"/>
 <circle cx="294" cy="60" r="11" fill="#1E40AF"/>
 <text x="294" y="65" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
@@ -55,16 +55,16 @@
 <path d="M610 345 L635 345" stroke="#6B7280" stroke-width="1.5" fill="none"/>
 <path d="M635 75 L635 345" stroke="#6B7280" stroke-width="1.5" fill="none"/>
 <path d="M635 210 L660 210" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
-<rect x="660" y="160" width="150" height="100" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<rect x="660" y="160" width="166" height="100" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
 <text x="674" y="184" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Predictions</text>
 <text x="674" y="204" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">one JSONL file</text>
 <text x="674" y="224" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">per run, named</text>
 <text x="674" y="244" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">system__model__n__s</text>
-<rect x="660" y="310" width="150" height="70" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
+<rect x="660" y="310" width="166" height="70" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
 <text x="674" y="334" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Demo app</text>
 <text x="674" y="354" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">executor checks a</text>
 <text x="674" y="374" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">student transcript</text>
-<path d="M735 260 L735 310" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M743 260 L743 310" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
 <rect x="850" y="120" width="240" height="180" rx="8" fill="#F1F1EF" stroke="#6B7280" stroke-width="1.5"/>
 <text x="864" y="144" font-size="15" font-weight="700" fill="#111827" text-anchor="start">Scorer</text>
 <text x="864" y="164" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">valid and exact match</text>
@@ -72,7 +72,7 @@
 <text x="864" y="204" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">transcript agreement</text>
 <text x="864" y="224" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">course-code precision, recall</text>
 <text x="864" y="244" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">95% Wilson intervals</text>
-<path d="M810 210 L850 210" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M826 210 L850 210" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
 <path d="M115 372 L115 412" stroke="#6B7280" stroke-width="1.5" fill="none"/>
 <path d="M115 412 L970 412" stroke="#6B7280" stroke-width="1.5" fill="none"/>
 <path d="M970 412 L970 300" stroke="#6B7280" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
