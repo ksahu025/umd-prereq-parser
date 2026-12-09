@@ -57,6 +57,10 @@ The 30 split as 17 in category 8, 4 in scope, 3 each in course and grade, 1 gold
 
 The one gold problem is S0456, where the gold groups "CHEM237 or both CHEM231 and CHEM232" against the "OR binds loosest" convention and is not flagged. Keegan checked it and kept it, consistent with S0349. S0078 was the second one: when gold was frozen it was relabelled as (BSCI330 or BSCI331) and BSCI332, which is what the rule parser outputs, so the parser's test score went from 84.5% to 85.0% (169 to 170 of 200) and it is no longer an error. That relabel was made after seeing the parser's output, so Section 9 should say so.
 
+## Draft coding of the learned systems
+
+`docs/error_coding/fewshot__qwen2.5-coder-1.5b.csv`, `lora__qwen2.5-coder-1.5b.csv` and `lora_cd__qwen2.5-coder-1.5b.csv` hold the ten protocol rows for each learned system, all with `in_sample` set to 1. They come from the main model's N = 259, seed 0 runs (88, 29 and 29 errors in all) and were drawn with the four-file command above, which gives the same rows as drawing each file alone. Claude drafted the coding, so `coded_by` says nobody has reviewed it. Where a row fits two categories it has the first one, as the rules say: a dropped course puts a row in 4 even when the grouping is also wrong, because scope means the right courses and conditions, and a row with an extra OTHER(MISC) and an added grade is 5, not 3. The report's Table 5 is built from these files and the rule parser's with `error_counts`. Seed 0 is the best of the three seeds for LoRA and the grammar, so these rows describe the most favourable run.
+
 ## Counts
 
 Fill this in from the coded CSV with `python -m prereq.eval.error_counts --csv <coded csv> --sample-only`, which prints this table's rows and columns. The report's error table is this one, with the examples. To check a second coder against the first, add `--second <their csv>`; it reports how many rows got the same category.
