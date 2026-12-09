@@ -14,6 +14,7 @@ from html import escape
 from pathlib import Path
 
 from prereq.eval._dsl import dsl
+from prereq.eval.curve import parse_name
 from prereq.executor import GRADES, _wild_codes, evaluate, explain
 
 log = logging.getLogger(__name__)
@@ -57,9 +58,15 @@ def gold_rows(root, path=None):
 
 
 def preds_by_id(root, system, model):
-    """id -> predicted formula from experiments/preds/{system}__{model}__*.jsonl."""
+    """id -> predicted formula from experiments/preds/{system}__{model}__*.jsonl.
+
+    The final run wins: the largest training size, then the lowest seed, so the demo shows the
+    model the report's Table 3 uses and not a learning curve point.
+    """
+    files = glob.glob(str(Path(root) / f"experiments/preds/{system}__{model}__*.jsonl"))
+    runs = sorted((-m["n_train"], m["seed"], f) for f in files if (m := parse_name(f)))
     out = {}
-    for f in sorted(glob.glob(str(Path(root) / f"experiments/preds/{system}__{model}__*.jsonl"))):
+    for *_, f in runs:
         for r in read_jsonl(f):
             out.setdefault(r["id"], r.get("pred"))
     return out

@@ -126,3 +126,11 @@ def test_tree_html_counts_and_escapes():
     t = T({"CMSC330": "A", "MATH410": "B"})
     html = L.tree_html(node, L.statuses(node, t), t)
     assert "1 of 2 met" in html and "All of these" in html and "Any 400-level MATH course" in html
+
+
+def test_preds_come_from_the_final_run(tmp_path):
+    d = tmp_path / "experiments/preds"
+    d.mkdir(parents=True)
+    for name, pred in [("n50__s0", "A"), ("n259__s1", "B"), ("n259__s0", "C"), ("n100__s0", "D")]:
+        (d / f"lora_cd__m__{name}__test.jsonl").write_text(f'{{"id": "S1", "pred": "{pred}"}}\n')
+    assert L.preds_by_id(tmp_path, "lora_cd", "m") == {"S1": "C"}
