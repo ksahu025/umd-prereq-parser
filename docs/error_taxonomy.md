@@ -49,7 +49,7 @@ Code each error with the first category below that fits. Write any other categor
 
 `docs/error_coding/regex__rules_v1.csv` has all 30 of the rule parser's test errors coded, each with a note. It was drafted before the other systems' predictions existed. The ten rows in the protocol sample (`--per-file 10 --seed 0`, redrawn after the gold freeze) have `in_sample` set to 1; the rest are extra. Nobody has reviewed it yet, and the `coded_by` column says so. The second-coder check on ten rows is still to do.
 
-The 30 split as 17 in category 8, 4 in scope, 3 each in course and grade, 1 gold problem, and 1 each in concurrent and range. Three patterns are behind most of them.
+The 30 split as 18 in category 8, 4 in grade, 3 in course, 2 in scope, 1 gold problem, and 1 each in concurrent and range. Three patterns are behind most of them.
 
 - Eleven are permission or program clauses that no pattern matches. The permission pattern needs the word "department" or "instructor" in the clause, and the program pattern covers only "must be in" and "must have admission into".
 - Nine come from one phrase family, "completed with a minimum grade of C- or be concurrently enrolled in". It leaves a stray OTHER(MISC) or loses CONC (S0011, S0069, S0177, S0275, S0284, S0317, S0465, S0480, S0513).
