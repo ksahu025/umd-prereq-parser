@@ -16,7 +16,7 @@ qwen2.5-0.5b:
   role: fallback
 
 llama-3.2-1b:
-  hf_id: meta-llama/Llama-3.2-1B-Instruct
+  hf_id: unsloth/Llama-3.2-1B-Instruct  # ungated copy of meta-llama/Llama-3.2-1B-Instruct, same model.safetensors sha256
   licence: Llama 3.2 Community License (gated on Hugging Face, accept it once)
   params: 1.24B
   role: comparison
