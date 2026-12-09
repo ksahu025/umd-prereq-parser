@@ -66,7 +66,7 @@ running test. Change settings in `configs/*.yaml`, not in the code, and say so i
 | LoRA target modules | q, k, v, o, gate, up, down projections | `configs/lora.yaml` |
 | Learning rate, schedule | 2e-4, cosine, 5% warmup | `configs/lora.yaml` |
 | Epochs, minimum steps | 5, 60 (so N = 50 still trains) | `configs/lora.yaml` |
-| Batch | 4 x 2 accumulation | `configs/lora.yaml` |
+| Batch | 2 x 4 accumulation, gradient checkpointing (4 x 2 ran out of memory on a T4) | `configs/lora.yaml` |
 | Grammar | `src/prereq/llm/grammars/prereq_stub.lark` until Keegan's `prereq.lark` | `src/prereq/llm/dsl.py` |
 
 ## Status
