@@ -26,7 +26,7 @@ Everything that needs the network happens first.
 | 4 | LoRA adapter, free generation, on 20 test sentences | A predictions file is written. |
 | 5 | LoRA adapter with the grammar on 20 test sentences | A predictions file is written, and every line parses. |
 | 6 | `python -m prereq.eval.score` on each file with `--transcripts 500` | A table prints. |
-| 7 | `streamlit run app/demo.py`, then enter three sentences | The demo parses them and shows which clause blocks a sample transcript. |
+| 7 | `streamlit run app/demo.py`, then open three courses and mark a few as taken | The demo shows each course's sentence and formula and names the clause that blocks the transcript. It reads saved formulas and does not parse new sentences. |
 
 If a step fails, do not fix it and rerun silently. Write what failed, what the error said and what you changed, then rerun the whole table.
 
