@@ -18,7 +18,7 @@ The rule-based parser is system 1 in our comparison. It reads a prerequisite sen
 
 Clauses separated by semicolons are combined left to right, following the labelling guideline in Section 3, so "A; or B; and C" means (A or B) and C.
 
-**Coverage on development data.** No gold labels existed when the rules were written, so these are coverage figures, not accuracy. All 232 sentences produce a valid formula, and so do all 80 dev and 200 test sentences in the official splits. 46 of them (19.8%) contain OTHER(MISC) for some part. A full run takes about 0.03 seconds on a laptop. The parser took about 3 hours to build and has 48 unit tests.
+**Coverage on development data.** No gold labels existed when the rules were written, so these are coverage figures, not accuracy. All 232 sentences produce a valid formula, and so do all 80 dev and 200 test sentences in the official splits. 46 of the 232 development sentences (19.8%) contain OTHER(MISC) for some part. A full run takes about 0.03 seconds on a laptop. The parser took about 3 hours to build and has 48 unit tests.
 
 **What it gives up on.** We read every output containing OTHER(MISC) and all 40 hard cases, and logged 24 failures in four groups.
 
