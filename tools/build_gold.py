@@ -85,6 +85,7 @@ def build(sentences_path=SENTENCES, splits_path=SPLITS, label_dir=LABEL_DIR):
             out["gold"] = dsl.to_dsl(dsl.parse(formula))
             out["ambiguous"] = bool(row.get("ambiguous", False))
             out.update({k: row[k] for k in PROVENANCE if k in row})
+            out["draft"] = row.get("draft") or ""
             gold[sid] = out
             source[sid] = path.name
 
@@ -102,10 +103,10 @@ def _report(rows, sentences, files):
         done = sum(r["split"] == name for r in rows)
         lines.append(f"  {name:<5} {done:>3} / {total}")
     lines.append(f"ambiguous: {sum(r['ambiguous'] for r in rows)}")
-    edited = [r for r in rows if "edited" in r]
-    if edited:
-        lines.append(f"edited after a draft: {sum(bool(r['edited']) for r in edited)} "
-                     f"of {len(edited)} drafted rows")  # fmt: skip
+    drafted = [r for r in rows if r.get("draft_by") and r.get("draft")]
+    lines.append(f"drafted rows: {len(drafted)}, edited after the draft: "
+                 f"{sum(bool(r.get('edited')) for r in drafted)}")  # fmt: skip
+    lines.append(f"rows with no draft: {len(rows) - len(drafted)}")
     missing = Counter(
         (s.get("annotator", "?"), s["split"]) for i, s in sentences.items() if i not in have
     )

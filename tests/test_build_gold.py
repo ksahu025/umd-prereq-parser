@@ -49,6 +49,8 @@ def test_merges_files_and_reports_missing(tmp_path):
     assert rows[0]["annotator"] == "a" and rows[0]["draft_by"] == "x"
     assert rows[1]["ambiguous"] is True and rows[1]["split"] == "test"
     assert "gold rows: 2 of 3 sentences" in report
+    assert "drafted rows: 0, edited after the draft: 0" in report
+    assert "rows with no draft: 2" in report
     assert any("b dev 1" in line for line in report)
 
 
