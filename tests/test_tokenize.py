@@ -1,3 +1,5 @@
+import pytest
+
 from prereq.baseline.textnorm import clean_text
 from prereq.baseline.tokenize import tokenize
 
@@ -159,3 +161,31 @@ def test_empty_input_never_raises():
 
 def test_punctuation_only_input_never_raises():
     assert tokenize("???") == []
+
+
+@pytest.mark.parametrize(
+    ("text", "v1_first", "v2_first"),
+    [
+        (
+            "Minimum grade of a C- in MATH140",
+            ("GRADE", "A", "Minimum grade of a"),
+            ("GRADE", "C-", "Minimum grade of a C-"),
+        ),
+        (
+            "Minimum of a C- from (INST126 or GEOG276)",
+            ("GRADE", "A", "Minimum of a"),
+            ("GRADE", "C-", "Minimum of a C-"),
+        ),
+    ],
+)
+def test_article_before_grade_is_read_as_the_grade_a_in_v1_and_skipped_in_v2(
+    text, v1_first, v2_first
+):
+    assert tuple(tokenize(text)[0]) == v1_first
+    assert tuple(tokenize(text, "rules_v1")[0]) == v1_first
+    assert tuple(tokenize(text, "rules_v2")[0]) == v2_first
+
+
+def test_tokenize_rejects_an_unknown_version():
+    with pytest.raises(ValueError, match="rules_v3"):
+        tokenize("MATH140", "rules_v3")

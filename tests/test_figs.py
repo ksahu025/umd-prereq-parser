@@ -89,3 +89,22 @@ def test_read_curve_parses_blanks_as_nan(tmp_path):
 def test_unknown_metric_is_rejected():
     with pytest.raises(ValueError):
         learning_curve(read_rows(ROWS), "nope")
+
+
+def test_hide_leaves_a_model_out_of_the_figure_but_not_out_of_the_csv(tmp_path, monkeypatch):
+    curve = tmp_path / "curve.csv"
+    _write(curve, [*ROWS, _row("regex", "rules_v2", 0, 0.39, seeds=1)])
+    seen = []
+
+    def fake_learning_curve(rows, metric):
+        seen.append({(r["system"], r["model"]) for r in rows})
+        return None
+
+    monkeypatch.setattr("prereq.eval.figs.learning_curve", fake_learning_curve)
+    assert main(["--curve", str(curve), "--out", str(tmp_path / "out")]) == 0
+    assert main(["--curve", str(curve), "--out", str(tmp_path / "out"), "--hide", "rules_v2"]) == 0
+    assert ("regex", "rules_v2") in seen[0]
+    assert ("regex", "rules_v2") not in seen[1]
+    assert ("regex", "rules_v1") in seen[1]
+    assert "rules_v2" in curve.read_text()
+

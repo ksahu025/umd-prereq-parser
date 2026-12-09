@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -147,6 +148,75 @@ CASES = [
 @pytest.mark.parametrize(("text", "expected"), CASES)
 def test_rule_parser_cases(text, expected):
     assert parse_rules(text) == dsl.canonical(expected)
+
+
+# rules_v1 is the version scored in Table 3 and its output is frozen, bug included. rules_v2 fixes
+# one bug: an article in front of the grade letter was read as the grade A.
+ARTICLE_CASES = [
+    ("Minimum grade of a C- in MATH140", "COURSE(MATH140,A)", "COURSE(MATH140,C-)"),
+    ("Minimum of a C- from (INST126 or GEOG276)", "OR(COURSE(GEOG276,A), COURSE(INST126,A))",
+     "OR(COURSE(GEOG276,C-), COURSE(INST126,C-))"),
+    ("Minimum grade of a B in MATH140 and MATH141", "AND(COURSE(MATH140,A), COURSE(MATH141,A))",
+     "AND(COURSE(MATH140,B), COURSE(MATH141,B))"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("text", "v1", "v2"), ARTICLE_CASES)
+def test_article_before_grade_v1_keeps_its_bug_and_v2_fixes_it(text, v1, v2):
+    assert parse_rules(text) == dsl.canonical(v1)
+    assert parse_rules(text, "rules_v1") == dsl.canonical(v1)
+    assert parse_rules(text, "rules_v2") == dsl.canonical(v2)
+
+
+@pytest.mark.parametrize(("text", "expected"), CASES)
+def test_v2_agrees_with_v1_on_text_without_an_article_before_the_grade(text, expected):
+    assert parse_rules(text, "rules_v2") == dsl.canonical(expected)
+
+
+def test_v2_still_reads_a_capital_a_as_the_grade():
+    assert parse_rules("Minimum grade of A in MATH140", "rules_v2") == dsl.canonical(
+        "COURSE(MATH140,A)"
+    )
+    assert parse_rules("Minimum of A or better in MATH140", "rules_v2") == dsl.canonical(
+        "COURSE(MATH140,A)"
+    )
+
+
+def test_unknown_version_raises_instead_of_returning_none():
+    with pytest.raises(ValueError, match="rules_v3"):
+        parse_rules("MATH140", "rules_v3")
+    with pytest.raises(ValueError, match="rules_v3"):
+        parse_rules_debug("MATH140", "rules_v3")
+
+
+@pytest.mark.parametrize("version", ["rules_v1", "rules_v2"])
+@pytest.mark.parametrize("split", ["dev", "test"])
+def test_each_version_reproduces_its_committed_predictions(version, split):
+    gold = {}
+    for line in Path("data/gold/gold_v1.jsonl").read_text(encoding="utf-8").splitlines():
+        row = json.loads(line)
+        gold[row["id"]] = row["text"]
+    path = Path(f"experiments/preds/regex__{version}__n0__s0__{split}.jsonl")
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert rows
+    for row in rows:
+        assert row["model"] == version
+        assert parse_rules(gold[row["id"]], version) == row["pred"], row["id"]
+
+
+def test_v2_changes_only_sentences_with_an_article_before_the_grade():
+    pattern = re.compile(r"(?:grade of|minimum of) an? [A-D]")
+    lines = Path("data/gold/gold_v1.jsonl").read_text(encoding="utf-8").splitlines()
+    changed = set()
+    with_article = set()
+    for line in lines:
+        row = json.loads(line)
+        if pattern.search(row["text"]):
+            with_article.add(row["id"])
+        if parse_rules(row["text"]) != parse_rules(row["text"], "rules_v2"):
+            changed.add(row["id"])
+    assert changed == with_article
+    assert len(changed) == 4
 
 
 def test_empty_and_punctuation_only_return_none():

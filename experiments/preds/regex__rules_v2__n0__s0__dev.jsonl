@@ -1,0 +1,80 @@
+{"id": "S0005", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(BSCI160), COURSE(BSCI161), COURSE(BSCI170), COURSE(BSCI171), OR(COURSE(ENST460), OTHER(MISC))), PERMISSION(INSTR))", "valid": true}
+{"id": "S0006", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENEE350,C-), PERMISSION(DEPT))", "valid": true}
+{"id": "S0012", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH241), COURSE(PHYS272), OR(COURSE(MATH243,CONC), COURSE(MATH246,CONC), COURSE(PHYS274,CONC), OTHER(MISC)))", "valid": true}
+{"id": "S0024", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(AND(COURSE(BSCI331,C-), COURSE(BSCI332,C-)), COURSE(BSCI330,C-)), OR(AND(COURSE(CHEM231,C-), COURSE(CHEM232,C-)), COURSE(CHEM233,C-)))", "valid": true}
+{"id": "S0033", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH310,C-), OR(COURSE(MATH240,C-), COURSE(MATH341,C-), COURSE(MATH461,C-)), OR(COURSE(MATH241,C-), COURSE(MATH340,C-)), PERMISSION(DEPT))", "valid": true}
+{"id": "S0037", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(BSCI223), PERMISSION(INSTR))", "valid": true}
+{"id": "S0038", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(CMSC330,C-), COURSE(CMSC351,C-), OR(COURSE(ENEE290,C-), COURSE(MATH240,C-), COURSE(MATH341,C-), COURSE(MATH461,C-))), OTHER(PROGRAM), PERMISSION(INSTR))", "valid": true}
+{"id": "S0041", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(MATH141,C-), COURSE(PHYS161,C-), COURSE(PHYS171,C-), PERMISSION(DEPT))", "valid": true}
+{"id": "S0044", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(MATH113), OTHER(EXAM))", "valid": true}
+{"id": "S0052", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(KNES287,C-), COURSE(SPHL100,C-))", "valid": true}
+{"id": "S0054", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(DATA100), COURSE(MATH135), COURSE(STAT100), WILD(STAT,400,499))", "valid": true}
+{"id": "S0065", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OTHER(EXAM)", "valid": true}
+{"id": "S0074", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(BSCI201,C-), COURSE(BSCI202,C-), OR(COURSE(KNES300,C-), COURSE(KNES350,C-), COURSE(KNES360,C-), COURSE(KNES370,C-), COURSE(KNES385,C-)))", "valid": true}
+{"id": "S0082", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(COURSE(CMSC412,C-), COURSE(CMSC417,C-), COURSE(CMSC420,C-), COURSE(CMSC430,C-), COURSE(CMSC433,C-), COURSE(ENEE447,C-)), PERMISSION(DEPT))", "valid": true}
+{"id": "S0092", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH141,C-), OR(COURSE(MATH240,CONC), COURSE(MATH341,CONC), COURSE(MATH461,CONC)), OR(COURSE(MATH241,CONC), COURSE(MATH340,CONC)))", "valid": true}
+{"id": "S0100", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH310,C-), OR(COURSE(MATH240,C-), COURSE(MATH341,C-), COURSE(MATH461,C-)))", "valid": true}
+{"id": "S0107", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "COURSE(ENST302)", "valid": true}
+{"id": "S0112", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(PSYC200), COURSE(PSYC300), OR(COURSE(NEUR200), COURSE(PSYC202)))", "valid": true}
+{"id": "S0113", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OTHER(MISC)", "valid": true}
+{"id": "S0119", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OTHER(MISC)", "valid": true}
+{"id": "S0136", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(ENME392), PERMISSION(INSTR))", "valid": true}
+{"id": "S0139", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENES220), COURSE(ENME382))", "valid": true}
+{"id": "S0151", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(CMSC132,C-), COURSE(MATH141,C-))", "valid": true}
+{"id": "S0156", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENEE222,C-), OR(COURSE(ENEE290,C-), COURSE(MATH246,C-)), PERMISSION(DEPT))", "valid": true}
+{"id": "S0163", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(MATH131,C-), COURSE(MATH141,C-), OTHER(MISC))", "valid": true}
+{"id": "S0173", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(PSYC300), OR(COURSE(BSCI353), COURSE(NEUR200), COURSE(PSYC202)))", "valid": true}
+{"id": "S0179", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(MATH246), COURSE(PHYS270), COURSE(PHYS271)), COURSE(PHYS273))", "valid": true}
+{"id": "S0190", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "COURSE(BMGT383)", "valid": true}
+{"id": "S0193", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(KNES350,C-), COURSE(KNES370,C-))", "valid": true}
+{"id": "S0195", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(MATH140,C-), OR(COURSE(CMSC131,CONC), COURSE(ENEE140,CONC))), OTHER(EXAM))", "valid": true}
+{"id": "S0199", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(INST311,C-), OR(COURSE(INST201,C-), COURSE(INST301,C-)))", "valid": true}
+{"id": "S0208", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(ENEE290), COURSE(MATH240), COURSE(MATH243), COURSE(MATH461), COURSE(PHYS274), PERMISSION(INSTR))", "valid": true}
+{"id": "S0217", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENEE222,C-), OR(COURSE(ENEE290,C-), COURSE(MATH246,C-)), PERMISSION(DEPT))", "valid": true}
+{"id": "S0237", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(BMGT210), COURSE(BMGT220), COURSE(BMIN210))", "valid": true}
+{"id": "S0243", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OTHER(MISC)", "valid": true}
+{"id": "S0249", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(PSYC100), PERMISSION(INSTR))", "valid": true}
+{"id": "S0253", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(PHYS265), COURSE(PHYS273), OR(COURSE(MATH243), COURSE(MATH246)))", "valid": true}
+{"id": "S0265", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH115,C-), COURSE(STAT100,C-), OR(COURSE(AASP101,C-), COURSE(ANTH210,C-), COURSE(ANTH260,C-), COURSE(ECON200,C-), COURSE(ECON201,C-), COURSE(GEOG202,C-), COURSE(GVPT170,C-), COURSE(PSYC100,C-), COURSE(SOCY100,C-)), OR(COURSE(BSOS233,C-), COURSE(INST201,C-), COURSE(INST301,C-)), OR(COURSE(BSOS233,C-), COURSE(INST314,C-)), OR(COURSE(GEOG276,C-), COURSE(INST126,C-)))", "valid": true}
+{"id": "S0274", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(OR(COURSE(MATH240,C-), COURSE(MATH341,C-), COURSE(MATH461,C-)), OR(COURSE(MATH241,C-), COURSE(MATH340,C-)), OR(COURSE(STAT400,C-), COURSE(STAT410,C-))), PERMISSION(INSTR))", "valid": true}
+{"id": "S0300", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(ENST233), PERMISSION(INSTR))", "valid": true}
+{"id": "S0304", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OTHER(EXAM)", "valid": true}
+{"id": "S0307", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(CHEM135,C-), COURSE(MATH141,C-), COURSE(PHYS161,C-), OR(COURSE(ENAE222,C-), COURSE(ENES102,C-))), OTHER(MISC))", "valid": true}
+{"id": "S0312", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(BMGT340), COURSE(BMGT343,CONC))", "valid": true}
+{"id": "S0314", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(CHEM103), COURSE(GEOL100), COURSE(GEOL322), COURSE(MATH115)), AND(COURSE(CHEM131), COURSE(CHEM132)), AND(COURSE(CHEM135), COURSE(CHEM136)))", "valid": true}
+{"id": "S0332", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(BCHM461), COURSE(NFSC100))", "valid": true}
+{"id": "S0335", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(COURSE(MATH113,C-), COURSE(MATH115,C-), OTHER(EXAM)), OTHER(EXAM))", "valid": true}
+{"id": "S0341", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(COURSE(BSCI222,C-), COURSE(HLSC322,C-)), OR(COURSE(BSCI330,C-), COURSE(BSCI331,C-)))", "valid": true}
+{"id": "S0348", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OTHER(MISC), PERMISSION(DEPT))", "valid": true}
+{"id": "S0349", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(CHEM231), COURSE(CHEM232)), AND(COURSE(CHEM237), OR(COURSE(BSCI222), COURSE(HLSC322)), OR(COURSE(BSCI330), COURSE(BSCI331))))", "valid": true}
+{"id": "S0354", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH141), COURSE(MATH241,CONC), OR(COURSE(PHYS161), COURSE(PHYS171)))", "valid": true}
+{"id": "S0360", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH141,C-), PERMISSION(DEPT))", "valid": true}
+{"id": "S0369", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "COURSE(BMGT302)", "valid": true}
+{"id": "S0372", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENES220,C-), COURSE(MATH241,C-))", "valid": true}
+{"id": "S0377", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OTHER(PROGRAM)", "valid": true}
+{"id": "S0381", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(GEOL393), OTHER(MISC))", "valid": true}
+{"id": "S0385", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(AND(COURSE(GEOL102), COURSE(GEOL110), OR(COURSE(GEOL100), COURSE(GEOL120))), OTHER(MISC)), PERMISSION(DEPT))", "valid": true}
+{"id": "S0386", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(STAT100,C-), OTHER(MISC))", "valid": true}
+{"id": "S0389", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "COURSE(BMGT332)", "valid": true}
+{"id": "S0410", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENEE304,C-), PERMISSION(DEPT))", "valid": true}
+{"id": "S0416", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(AND(COURSE(CHEM241), COURSE(CHEM242)), COURSE(CHEM247)), OR(COURSE(BSCI330), COURSE(BSCI331)))", "valid": true}
+{"id": "S0422", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(BSCI160), COURSE(BSCI170))", "valid": true}
+{"id": "S0428", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(MATH410,C-), OR(COURSE(STAT410,C-), COURSE(SURV410,C-)))", "valid": true}
+{"id": "S0434", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "COURSE(PHYS401)", "valid": true}
+{"id": "S0435", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(PHYS276), PERMISSION(INSTR))", "valid": true}
+{"id": "S0437", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(NFSC100,CONC), PERMISSION(INSTR)), OTHER(MISC))", "valid": true}
+{"id": "S0440", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(COURSE(ENEE290), COURSE(MATH240), COURSE(MATH341), COURSE(MATH461)), OR(COURSE(ENEE324,CONC), COURSE(STAT400,CONC)))", "valid": true}
+{"id": "S0445", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(AND(COURSE(BSCI422,C-,CONC), OTHER(MISC)), OTHER(MISC)), OR(COURSE(BSCI222,C-), COURSE(HLSC322,C-)))", "valid": true}
+{"id": "S0464", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(PHYS373), OR(COURSE(CMSC106), COURSE(CMSC131), COURSE(PHYS165)))", "valid": true}
+{"id": "S0471", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENEE205,C-), PERMISSION(DEPT))", "valid": true}
+{"id": "S0475", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(AND(COURSE(BSCI331,C-), COURSE(BSCI332,C-)), COURSE(BSCI330,C-))", "valid": true}
+{"id": "S0477", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENMA460), COURSE(ENMA461))", "valid": true}
+{"id": "S0479", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(ENCE203,C-), COURSE(MATH243,C-))", "valid": true}
+{"id": "S0489", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(COURSE(MATH241,C-), COURSE(MATH340,C-)), OR(COURSE(STAT400,C-), COURSE(STAT410,C-)))", "valid": true}
+{"id": "S0493", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(OR(COURSE(CMSC457,C-), COURSE(PHYS467,C-)), OTHER(MISC))", "valid": true}
+{"id": "S0511", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(PSYC300), COURSE(PSYC341))", "valid": true}
+{"id": "S0514", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(CMSC330,C-), COURSE(CMSC351,C-), OR(COURSE(CMSC414,C-), COURSE(CMSC417,C-), COURSE(CMSC420,C-), COURSE(CMSC430,C-), COURSE(CMSC433,C-), COURSE(CMSC435,C-), COURSE(ENEE440,C-), COURSE(ENEE457,C-)))", "valid": true}
+{"id": "S0516", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OR(COURSE(MATH120), COURSE(MATH130), COURSE(MATH136), COURSE(MATH140), COURSE(MATH220))", "valid": true}
+{"id": "S0518", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(CMSC131,C-), COURSE(MATH141,C-))", "valid": true}
+{"id": "S0521", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "AND(COURSE(INST201,C-), OR(COURSE(PSYC100,C-), COURSE(SOCY105,C-)))", "valid": true}
+{"id": "S0526", "system": "regex", "model": "rules_v2", "n_train": 0, "seed": 0, "pred": "OTHER(EXAM)", "valid": true}

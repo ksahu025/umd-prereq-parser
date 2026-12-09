@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from prereq.baseline.tokenize import Token, tokenize
+from prereq.baseline.tokenize import Token, check_version, tokenize
 from prereq.eval._dsl import dsl
 
 Node = dict[str, Any]
@@ -654,14 +654,21 @@ def _parse_sentence_tokens(
     return result
 
 
-def parse_rules_debug(text: str) -> tuple[str | None, list[str]]:
-    """Parse text and return its canonical DSL plus unique fired rule ids."""
+def parse_rules_debug(
+    text: str, version: str = "rules_v1"
+) -> tuple[str | None, list[str]]:
+    """Parse text and return its canonical DSL plus unique fired rule ids.
+
+    ``version`` is ``rules_v1`` (the scored baseline) or ``rules_v2``, which differs only in
+    skipping an article in "minimum grade of a C-" and "minimum of a C-" (see ``tokenize``).
+    """
+    check_version(version)
     rules = _Rules()
     try:
         prepared = re.sub(r"\.\s+(?=[A-Z])", "; ", text)
         if prepared != text:
             rules.fire("R2")
-        node = _parse_sentence_tokens(tokenize(prepared), rules)
+        node = _parse_sentence_tokens(tokenize(prepared, version), rules)
         if node is None:
             return None, rules.ids
         rendered = dsl.to_dsl(node)
@@ -672,10 +679,14 @@ def parse_rules_debug(text: str) -> tuple[str | None, list[str]]:
         return None, rules.ids
 
 
-def parse_rules(text: str) -> str | None:
-    """Parse prerequisite text into canonical DSL, returning None on any error."""
+def parse_rules(text: str, version: str = "rules_v1") -> str | None:
+    """Parse prerequisite text into canonical DSL, returning None on any error.
+
+    An unknown ``version`` raises ValueError and is not turned into None.
+    """
+    check_version(version)
     try:
-        return parse_rules_debug(text)[0]
+        return parse_rules_debug(text, version)[0]
     except Exception:
         return None
 
