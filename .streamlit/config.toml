@@ -6,8 +6,11 @@ toolbarMode = "minimal"
 
 [theme]
 base = "light"
-primaryColor = "#1E40AF"
-backgroundColor = "#FAFAF9"
-secondaryBackgroundColor = "#F1F1EF"
-textColor = "#111827"
+primaryColor = "#000000"
+backgroundColor = "#F3F3F3"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#000000"
+borderColor = "#CFCFCF"
+showWidgetBorder = true
 font = "sans-serif"
+headingFont = "serif"

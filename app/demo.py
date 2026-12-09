@@ -64,26 +64,28 @@ def universe():
 
 
 def card(html, cls=""):
-    st.markdown(f'<div class="pp-card {cls}">{html}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="pp-block {cls}">{html}</div>', unsafe_allow_html=True)
 
 
-def label(text, gap=False):
-    cls = "pp-label pp-gap" if gap else "pp-label"
-    st.markdown(f'<div class="{cls}">{escape(text)}</div>', unsafe_allow_html=True)
+def heading(text, cls="pp-h2"):
+    st.markdown(f'<div class="{cls}" role="heading" aria-level="2">{escape(text)}</div>',
+                unsafe_allow_html=True)
 
 
 # ---------- header ----------
 st.markdown(
-    '<div class="pp-topbar"></div><div class="pp-overline">MSML 641 · UMD Prerequisite Parser</div>'
+    '<div class="pp-topbar"></div><header class="pp-hero"><div class="pp-hero-inner">'
     '<div class="pp-title" role="heading" aria-level="1">Can I take this course?</div>'
-    '<p class="pp-subtitle">Pick a course, mark what you\'ve taken, and see which part of the '
-    "prerequisite is still in your way.</p>", unsafe_allow_html=True)
+    '<div class="pp-subtitle">Pick a course, mark what you\'ve taken, and see which part of the '
+    'prerequisite is still in your way.</div></div>'
+    '<div class="pp-credit">MSML 641, University of Maryland, Fall 2026</div></header>',
+    unsafe_allow_html=True)
 
 try:
     catalog, entries, preds = load(GOLD)
     U = universe()
 except Exception as e:  # noqa: BLE001  missing or broken data must not kill the page
-    card(f'<div class="pp-card-head">We couldn\'t load the course data.</div>'
+    card('<div class="pp-block-head">We couldn\'t load the course data.</div>'
          f'<code class="pp-code">{escape(f"{type(e).__name__}: {e}")}</code>', "pp-error")
     st.stop()
 
@@ -109,7 +111,7 @@ with st.sidebar:
     st.markdown("**Run details**")
     st.caption(f"{len(entries)} courses with a gold label. Parser: "
                + ("stand-in (dsl_stub)" if USING_STUB else "prereq.dsl"))
-    st.caption(f"Model source: {SYSTEM} · {MODEL} · {len(preds)} predictions · adapter {ADAPTER}")
+    st.caption(f"Model source: {SYSTEM}, {MODEL}, {len(preds)} predictions, adapter {ADAPTER}")
     st.toggle("Show debug panels", key="debug")
 
 # ---------- course bar ----------
@@ -120,34 +122,33 @@ pool = [c for c in L.filter_courses(entries, ss.get("f_dept"), ss.get("f_bucket"
 if ss.get("course") and ss.course not in pool:
     pool = [ss.course, *pool]  # a deep-linked or random pick stays visible under any filter
 
-b1, b2 = st.columns([8, 2], vertical_alignment="bottom")
+b1, b2, b3, b4 = st.columns([6, 1.3, 2, 2.4], vertical_alignment="bottom")
 b1.selectbox("Course", pool, index=None, key="course", placeholder="Search by code or title",
-             format_func=lambda c: f"{c} · {entries[c]['title'] or 'Title not in our catalog'}")
+             format_func=lambda c: f"{c}: {entries[c]['title'] or 'title not in our catalog'}")
+with b2.popover("Filters", width="stretch"):
+    st.selectbox("Department", [None, *depts], key="f_dept",
+                 format_func=lambda d: d or "All departments")
+    st.selectbox("Difficulty", [None, "easy", "medium", "hard"], key="f_bucket",
+                 format_func=lambda b: (b or "any difficulty").capitalize())
+    st.toggle("Held-out departments only", key="f_held")
 hard = [c for c in pool if entries[c]["bucket"] == "hard"]
-b2.button("Random hard example", on_click=lambda: pick(random.choice(hard)), disabled=not hard,
-          width="stretch")
-
-f1, f2, f3, f4 = st.columns([2, 2, 2, 4], vertical_alignment="center")
-f1.selectbox("Department", [None, *depts], key="f_dept",
-             format_func=lambda d: d or "All departments")
-f2.selectbox("Difficulty", [None, "easy", "medium", "hard"], key="f_bucket",
-             format_func=lambda b: (b or "any difficulty").capitalize())
-f3.toggle("Held-out departments only", key="f_held")
-f4.radio("Formula source", ["model", "gold"], key="src", horizontal=True, disabled=not model_ok,
+b3.button("Random hard example", on_click=lambda: pick(random.choice(hard)), disabled=not hard,
+          type="primary", width="stretch")
+b4.radio("Formula from", ["gold", "model"], key="src", horizontal=True, disabled=not model_ok,
          format_func=lambda s: "Model" if s == "model" else "Gold label")
 if not model_ok:
-    f4.caption("Model is off: no adapter and no prediction file yet.")
+    b4.caption("Model is off: no adapter and no prediction file yet.")
 
 course = ss.course
 st.query_params.from_dict({"course": course, "src": ss.src} if course else {"src": ss.src})
 
 # ---------- empty state ----------
 if not course:
-    label("Try one of these")
+    heading("Start with an example")
     cols = st.columns(4)
     for col, (bucket, code) in zip(cols, L.examples(entries), strict=False):
-        col.button(f"{code} · {bucket.capitalize()}", on_click=pick, args=(code,), key=f"ex_{code}",
-                   width="stretch")
+        col.button(f"{bucket.capitalize()}: {code}", on_click=pick, args=(code,),
+                   key=f"ex_{code}", width="stretch")
     st.stop()
 
 e = entries[course]
@@ -159,11 +160,45 @@ if ss.src == "model":
         note = "The model has no output for this sentence, so this shows our gold label."
 node, err = L.parse(formula)
 t = L.build_transcript(tx["courses"], tx["in_progress"], tx["flags"], tx["standing"])
+sm, verdict_err, met, msgs = None, None, False, []
+if node is not None:
+    try:
+        sm = L.statuses(node, t, U)
+        met, msgs = evaluate(node, t, U), L.blockers(node, t, U)
+    except Exception as ex:  # noqa: BLE001  an executor error gets a card, not a crash
+        sm, verdict_err = None, f"{type(ex).__name__}: {ex}"
 
-left, right = st.columns([5, 7], gap="large")
+main, side = st.columns([7, 4], gap="large")
+
+# ---------- main column: the sentence, the answer to it, and why ----------
+with main:
+    tags = [e["dept"], f"{e['bucket'].capitalize()} sentence", f"{e['split'].capitalize()} split"]
+    tags += ["Held-out department"] * e["heldout"] + ["Flagged ambiguous"] * e["ambiguous"]
+    sentence = L.highlight(e["text"], L.code_status(node, sm)) if sm else escape(e["text"])
+    st.markdown(
+        f'<div class="pp-course-head"><span class="pp-course-code-lg">{escape(course)}</span>'
+        f'<span class="pp-course-title">{escape(e["title"] or "Title not in our catalog")}</span>'
+        '</div><div class="pp-tags">'
+        + "".join(f'<span class="pp-tag">{escape(x)}</span>' for x in tags)
+        + f'</div><div class="pp-sentence">{sentence}</div>', unsafe_allow_html=True)
+
+    if err or verdict_err:
+        card('<div class="pp-block-head">We couldn\'t read this formula.</div>'
+             f'<p class="pp-muted">{escape(err or verdict_err)}</p>'
+             f'<code class="pp-code">{escape(formula or "")}</code>', "pp-error")
+    elif met:
+        card(f'<div class="pp-verdict-head">{L.ICON["check"]}'
+             f"You meet the prerequisites for {escape(course)}.</div>", "pp-verdict pp-s-met")
+    else:
+        items = "".join(f"<li>{escape(m)}</li>" for m in msgs)
+        card(f'<div class="pp-verdict-head">{L.ICON["cross"]}'
+             f"{escape(L.missing_headline(len(msgs)))}</div><ul>{items}</ul>",
+             "pp-verdict pp-s-missing")
+    if note:
+        st.caption(note)
 
 
-# ---------- left: your courses ----------
+# ---------- side column: your record ----------
 def on_taken(code):
     if ss[f"tk_{code}"]:
         tx["courses"][code] = ss.get(f"gr_{code}") or "B"
@@ -213,8 +248,8 @@ def grade_box(code, where):
                     args=(code,), label_visibility="collapsed")
 
 
-with left, st.container(key="pp-left"):
-    label("Your courses")
+with side, st.container(key="pp-left"):
+    heading("Your record")
     if node is None:
         st.markdown('<p class="pp-muted">There are no courses to mark until the formula '
                     "reads cleanly.</p>", unsafe_allow_html=True)
@@ -252,7 +287,7 @@ with left, st.container(key="pp-left"):
 
         flags = L.flags_used(node)
         if flags:
-            label("Other conditions", gap=True)
+            heading("Other conditions", "pp-h3")
             for f, text in FLAG_BOXES.items():
                 if f in flags:
                     ss[f"fl_{f}"] = f in tx["flags"]
@@ -271,8 +306,8 @@ with left, st.container(key="pp-left"):
         if ss.seed is not None:
             st.caption(f"Random transcript, seed {ss.seed}")
 
-    chips = [f"{c} · {g}" for c, g in sorted(tx["courses"].items())]
-    chips += [f"{c} · in progress" for c in sorted(tx["in_progress"] - set(tx["courses"]))]
+    chips = [f"{c} ({g})" for c, g in sorted(tx["courses"].items())]
+    chips += [f"{c} (in progress)" for c in sorted(tx["in_progress"] - set(tx["courses"]))]
     chips += [FLAG_BOXES.get(f, f) for f in sorted(tx["flags"])]
     chips += [f"{STANDING_NAMES[tx['standing']]} standing"] if tx["standing"] else []
     if chips:
@@ -280,41 +315,14 @@ with left, st.container(key="pp-left"):
             f'<span class="pp-chip">{escape(c)}</span>' for c in chips) + "</div>",
             unsafe_allow_html=True)
 
-# ---------- right: verdict, sentence, tree ----------
-with right:
-    sm, verdict_err = None, None
-    if node is not None:
-        try:
-            sm = L.statuses(node, t, U)
-            met, msgs = evaluate(node, t, U), L.blockers(node, t, U)
-        except Exception as ex:  # noqa: BLE001
-            verdict_err = f"{type(ex).__name__}: {ex}"
-
-    if err or verdict_err:
-        card('<div class="pp-card-head">We couldn\'t read this formula.</div>'
-             f'<p class="pp-muted">{escape(err or verdict_err)}</p>'
-             f'<code class="pp-code">{escape(formula or "")}</code>', "pp-error")
-    elif met:
-        card('<div class="pp-verdict-word">✓ Eligible</div><div class="pp-verdict-head">'
-             f"You meet the prerequisites for {escape(course)}.</div>", "pp-verdict pp-s-met")
-    else:
-        items = "".join(f"<li>{escape(m)}</li>" for m in msgs)
-        card('<div class="pp-verdict-word">✕ Not eligible</div><div class="pp-verdict-head">'
-             f"{escape(L.missing_headline(len(msgs)))}</div><ul>{items}</ul>",
-             "pp-verdict pp-s-missing")
-    if note:
-        st.caption(note)
-
-    badges = [e["dept"], f"{e['bucket'].capitalize()} sentence", f"{e['split'].capitalize()} split"]
-    badges += ["Held-out department"] * e["heldout"] + ["Flagged ambiguous"] * e["ambiguous"]
-    sentence = L.highlight(e["text"], L.code_status(node, sm)) if sm else escape(e["text"])
-    card('<div class="pp-label">The prerequisite</div>'
-         f'<p class="pp-sentence">{sentence}</p><div class="pp-badges">'
-         + "".join(f'<span class="pp-badge">{escape(b)}</span>' for b in badges)
-         + "</div>" + (L.legend() if sm else ""))
-
+# ---------- main column, continued: why ----------
+with main:
+    heading("How we read it")
     if sm:
-        card('<div class="pp-label">How we read it</div>' + L.tree_html(node, sm, t))
+        st.markdown(L.legend() + L.tree_html(node, sm, t), unsafe_allow_html=True)
+    else:
+        st.markdown('<p class="pp-muted">The clause tree appears once the formula reads '
+                    "cleanly.</p>", unsafe_allow_html=True)
 
     if ss.get("debug"):
         with st.expander("Formula and raw output"):

@@ -32,7 +32,7 @@ def _html(at):
 
 def test_ticking_courses_changes_the_verdict(tmp_path, monkeypatch):
     at = _app(tmp_path, monkeypatch).run()
-    assert not at.exception and "Try one of these" in _html(at)
+    assert not at.exception and "Start with an example" in _html(at)
     assert at.radio(key="src").disabled
 
     at.selectbox(key="course").set_value("CMSC431").run()
@@ -57,7 +57,7 @@ def test_transcript_survives_switching_courses(tmp_path, monkeypatch):
     at.checkbox(key="tk_CMSC330").check().run()
     at.selectbox(key="course").set_value("CMSC132").run()
     at.selectbox(key="course").set_value("CMSC431").run()
-    assert at.checkbox(key="tk_CMSC330").value and "CMSC330 · B" in _html(at)
+    assert at.checkbox(key="tk_CMSC330").value and "CMSC330 (B)" in _html(at)
 
 
 def test_a_formula_that_does_not_parse_shows_an_error_card(tmp_path, monkeypatch):

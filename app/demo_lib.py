@@ -22,11 +22,20 @@ log = logging.getLogger(__name__)
 CODE_RE = re.compile(r"[A-Z]{4}\d{3}[A-Z]?")
 UI_GRADES = tuple(reversed(GRADES)) + ("F",)  # A+ first, for dropdowns
 STANDINGS = ("FRESH", "SOPH", "JUNIOR", "SENIOR", "GRAD")
-STATUS = {  # css suffix, glyph, word
-    "met": ("met", "✓", "Met"),
-    "missing": ("missing", "✕", "Missing"),
-    "option": ("option", "○", "Option"),
-    "not needed": ("notneeded", "–", "Not needed"),
+_SVG = ('<svg class="pp-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+        'stroke-linejoin="round">{}</svg>')
+ICON = {  # one stroke weight, drawn inline so the page needs no icon font or network
+    "check": _SVG.format('<path d="M3.5 8.5l3 3 6-7"/>'),
+    "cross": _SVG.format('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>'),
+    "ring": _SVG.format('<circle cx="8" cy="8" r="4.5"/>'),
+    "dash": _SVG.format('<path d="M4.5 8h7"/>'),
+}
+STATUS = {  # css suffix, icon, word
+    "met": ("met", ICON["check"], "Met"),
+    "missing": ("missing", ICON["cross"], "Missing"),
+    "option": ("option", ICON["ring"], "Option"),
+    "not needed": ("notneeded", ICON["dash"], "Not needed"),
 }
 FLAG_TEXT = {
     "PERMISSION:DEPT": "Permission of the department",
@@ -330,9 +339,8 @@ def missing_headline(k):
 # ---------- HTML (every dynamic string goes through escape) ----------
 
 def _pill(status, inner, cls="pp-pill"):
-    suffix, glyph, word = STATUS[status]
-    return (f'<span class="{cls} pp-s-{suffix}" title="{word}">'
-            f'<span class="pp-glyph" aria-hidden="true">{glyph}</span>{inner}'
+    suffix, icon, word = STATUS[status]
+    return (f'<span class="{cls} pp-s-{suffix}" title="{word}">{icon}{inner}'
             f'<span class="pp-sr">{word}</span></span>')
 
 
@@ -353,7 +361,7 @@ def highlight(text, cs):
 
 def legend():
     return '<div class="pp-legend">' + "".join(
-        _pill(s, f'<span class="pp-legend-word">{STATUS[s][2]}</span>', "pp-pill pp-pill-legend")
+        f'<span class="pp-legend-item pp-t-{STATUS[s][0]}">{STATUS[s][1]}{STATUS[s][2]}</span>'
         for s in STATUS) + "</div>"
 
 
@@ -368,16 +376,16 @@ def group_header(n, sm, path, t):
 
 def tree_html(node, sm, t, path=()):
     status = sm[path]
-    suffix, glyph, word = STATUS[status]
+    suffix, icon, word = STATUS[status]
     if "args" not in node:
-        return ('<div class="pp-leaf">'
-                f'<span class="pp-badge-status pp-s-{suffix}">'
-                f'<span aria-hidden="true">{glyph}</span> {word}</span>'
+        return (f'<div class="pp-leaf pp-leaf-{suffix}">'
+                f'<span class="pp-status pp-t-{suffix}">{icon}{word}</span>'
                 f'<span class="pp-leaf-text">{escape(english(node))}</span>'
                 f'<code class="pp-code">{escape(dsl.to_dsl(node))}</code></div>')
     title, count = group_header(node, sm, path, t)
     kids = "".join(tree_html(a, sm, t, path + (i,)) for i, a in enumerate(node["args"]))
-    return (f'<div class="pp-group pp-rail-{suffix}">'
-            f'<div class="pp-group-head">{_pill(status, escape(title))}'
+    return ('<div class="pp-group">'
+            f'<div class="pp-group-head"><span class="pp-status pp-t-{suffix}">{icon}{word}</span>'
+            f'<span class="pp-group-title">{escape(title)}</span>'
             f'<span class="pp-count">{escape(count)}</span></div>'
             f'<div class="pp-kids">{kids}</div></div>')
