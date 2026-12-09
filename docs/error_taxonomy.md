@@ -41,7 +41,7 @@ Code each error with the first category below that fits. Write any other categor
 ## Rules
 
 - One primary category per error. The tags are only a head start, and a row with three tags still gets one category.
-- Keegan or Monark independently codes 10 randomly chosen rows without looking at the first coding. Report how many of the 10 got the same category in `docs/agreement.md` or in the report.
+- Keegan or Monark independently codes 10 randomly chosen rows without looking at the first coding. Report how many of the 10 got the same category in `docs/agreement.md` or in the report. The ten rows are in `docs/error_coding/second_coder/sample.csv`, with instructions in the README beside it.
 - If the same sentence is wrong in several systems, it counts once per system.
 - Do not fix the gold file during this. Gold is frozen on Dec 1. A gold problem goes in category 2 and in a list for the report's limitations paragraph.
 
