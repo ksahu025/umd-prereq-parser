@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Rules + LoRA hybrid analysis (exploratory, not part of the report tables).
 
     python -m prereq.eval.hybrid --out experiments/hybrid
@@ -13,7 +14,6 @@ No GPU, no retraining: everything comes from experiments/preds.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import re
 from pathlib import Path
@@ -74,7 +74,7 @@ def build_rows(split, golds, universe, system):
             "n_words": len(text.split()),
             "has_list": bool(re.search(r"\b(one|two|three|four) of\b|\bany of\b|\bfollowing\b", text, re.I)),
         }  # fmt: skip
-        for s, p in zip(SEEDS, ls):
+        for s, p in zip(SEEDS, ls, strict=True):
             row[f"lora{s}"] = p
             row[f"lora{s}_ok"] = correct(p, g["gold"], universe)
         row["lora_valid"] = valid(ls[0])
@@ -152,10 +152,17 @@ def main(argv=None):
     (out / "summary.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     for key, rep in report.items():
         print(f"\n== {key} (n={rep['n']}) ==")
-        print("agreement per seed (both right, rules only, LoRA only, both wrong):", rep["agreement_per_seed"])
-        print(f"oracle (per seed mean) {100 * rep['oracle']:.1f}%  oracle any seed {100 * rep['oracle_any_seed']:.1f}%")
+        print(
+            "agreement per seed (both right, rules only, LoRA only, both wrong):",
+            rep["agreement_per_seed"],
+        )
+        print(
+            f"oracle (per seed mean) {100 * rep['oracle']:.1f}%  oracle any seed {100 * rep['oracle_any_seed']:.1f}%"
+        )
         for name, (m, ps, fl) in rep["routers"].items():
-            print(f"  {name:45s} {100 * m:5.1f}%  seeds {[round(100 * p, 1) for p in ps]}  to LoRA {100 * fl:.0f}%")
+            print(
+                f"  {name:45s} {100 * m:5.1f}%  seeds {[round(100 * p, 1) for p in ps]}  to LoRA {100 * fl:.0f}%"
+            )
     return 0
 
 
