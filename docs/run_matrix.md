@@ -78,6 +78,10 @@ running test. Change settings in `configs/*.yaml`, not in the code, and say so i
 | --- | --- |
 | Pipeline on a tiny model (`make llm-smoke`) | Passes on CPU. |
 | Pipeline against the real DSL and grammar | Passes (`make smoke`, `make llm-smoke`), Dec 8. |
-| Few-shot, dev, main model | Ran on Colab T4 on Dec 6 with draft labels: 73 of 80 valid. Pipeline check only. |
-| N = 50 and 100 (all systems, main model) | Can run now on Colab; gold covers 144 of 259 train sentences. |
-| N = 200 and 259, other two models | Wait for the remaining train labels and the gold freeze. |
+| Full matrix on frozen gold (`gold_v1`, 539/539) | Done Dec 9: all 14 adapters, 71 prediction files (dev and test for every LoRA, LoRA + grammar and few-shot N = 259 run; test only for the few-shot curve). |
+
+Where it ran: few-shot at N = 259 and the main-model adapters at N = 200 and 259 on a Colab T4; the N = 50 and 100 adapters, the 0.5B and Llama adapters and the few-shot curve on Kaggle (one T4 per run) after Colab's free GPU quota ran out. Llama loads from `unsloth/Llama-3.2-1B-Instruct` (same weights as Meta's gated repository, see `docs/models.md`). Adapters are not in git (see `.gitignore`); each one's `run_info.json` gives its training ids, loss and time.
+
+Training times from `run_info.json` (T4, seconds): 1.5B N = 50: 102 to 107; N = 100: 121 to 130; N = 200: 271 to 281; N = 259: 345 to 365; 0.5B N = 259: 272; Llama N = 259: 187. Total 51 minutes for the 14 adapters, about 3.8 T4 hours with prediction.
+
+One result to look at in Section 9: LoRA + grammar with Llama scores 36% against 74% for the same adapter decoding freely, while for the Qwen adapters the grammar changes the score by under 3 points (and 0.5B gains half a point). The constrained Llama outputs often drop `CONC` or add it where the free output had none, so the grammar and the Llama tokenizer may interact badly.

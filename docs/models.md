@@ -20,9 +20,9 @@ Few-shot examples come from the train split only. `data.train_examples` filters 
 | --- | --- | --- | --- | --- |
 | `qwen2.5-coder-1.5b` | `Qwen/Qwen2.5-Coder-1.5B-Instruct` | 1.54B | Apache 2.0 | Main |
 | `qwen2.5-0.5b` | `Qwen/Qwen2.5-0.5B-Instruct` | 0.49B | Apache 2.0 | Fallback, and the size comparison |
-| `llama-3.2-1b` | `meta-llama/Llama-3.2-1B-Instruct` | 1.24B | Llama 3.2 Community License (gated: accept it on the model page once) | A second model family |
+| `llama-3.2-1b` | `unsloth/Llama-3.2-1B-Instruct` (ungated copy of `meta-llama/Llama-3.2-1B-Instruct`) | 1.24B | Llama 3.2 Community License (accepted on the Meta page) | A second model family |
 
-Why these. The course limits models to about 1.5 billion parameters or fewer, run locally. The output is code-like (nested function calls with fixed names), which is what a code model is trained on, so the 1.5B Qwen coder is the main model. The 0.5B Qwen is the fallback if the 1.5B is too slow or too big on a T4, and it shows the effect of size within one family. Llama 3.2 1B checks whether the results hold for another family. All three are instruct models with chat templates, which the prompts use.
+Why these. The course limits models to about 1.5 billion parameters or fewer, run locally. The output is code-like (nested function calls with fixed names), which is what a code model is trained on, so the 1.5B Qwen coder is the main model. The 0.5B Qwen is the fallback if the 1.5B is too slow or too big on a T4, and it shows the effect of size within one family. Llama 3.2 1B checks whether the results hold for another family. All three are instruct models with chat templates, which the prompts use. The Llama runs load the weights from `unsloth/Llama-3.2-1B-Instruct`, an ungated copy of Meta's repository: its `model.safetensors` has the same SHA-256 as Meta's (`1ff795ff…8538f`), so no Hugging Face token is needed on Colab.
 
 ## Hardware
 
@@ -35,8 +35,7 @@ git clone https://github.com/madhur2003/umd-prereq-parser.git && cd umd-prereq-p
 uv venv --python 3.12 && source .venv/bin/activate
 uv pip install -e ".[dev,llm]"
 make llm-smoke                 # whole pipeline on a tiny model, under a minute
-huggingface-cli login          # only for Llama (gated)
-python -c "from huggingface_hub import snapshot_download as d; [d(m) for m in ['Qwen/Qwen2.5-Coder-1.5B-Instruct', 'Qwen/Qwen2.5-0.5B-Instruct', 'meta-llama/Llama-3.2-1B-Instruct']]"
+python -c "from huggingface_hub import snapshot_download as d; [d(m) for m in ['Qwen/Qwen2.5-Coder-1.5B-Instruct', 'Qwen/Qwen2.5-0.5B-Instruct', 'unsloth/Llama-3.2-1B-Instruct']]"
 ```
 
 To keep the weights somewhere else (a Drive folder, a USB disk), download with `local_dir=...` and add `local_dir: /path` under the model's key in `configs/models.yaml`; the code then loads from that folder.
