@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From catalog English to checkable logic</title>
+<meta name="claude:search" content="Interactive walkthrough of a course-prerequisite parser that turns catalog sentences into logic formulas. Pick a sentence and compare a rule parser with few-shot, LoRA and grammar-constrained LLM outputs, check a transcript, replay constrained decoding, and explore learning curves and error cases. Clean light layout with formula trees, charts and verdict badges.">
+<style>
+:root{
+  --bg:#f5f4ef; --card:#ffffff; --ink:#18202f; --ink2:#3b4457; --muted:#6b7385; --line:#e3e1d8; --soft:#efede6;
+  --accent:#c8102e; --accent2:#f2b705;
+  --rules:#475569; --fewshot:#c2410c; --lora:#1d4ed8; --lora_cd:#7c3aed; --gold:#0f766e;
+  --ok:#15803d; --okbg:#e7f6ec; --bad:#b91c1c; --badbg:#fdecec; --warn:#a16207; --warnbg:#fdf6dd;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(20,25,40,.05),0 4px 18px rgba(20,25,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+button{font:inherit;cursor:pointer}
+code,.mono{font-family:var(--mono);font-size:.92em}
+a{color:var(--lora)}
+/* ---------- top bar ---------- */
+#top{position:sticky;top:0;z-index:20;background:rgba(245,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#bar{display:flex;align-items:center;gap:14px;padding:10px 22px;max-width:1440px;margin:0 auto}
+#brand{font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+#brand span{color:var(--accent)}
+#nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+#nav button{border:0;background:transparent;padding:7px 11px;border-radius:999px;color:var(--ink2);font-weight:600;font-size:13.5px}
+#nav button .n{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;background:var(--soft);font-size:11px;text-align:center;margin-right:6px;color:var(--muted)}
+#nav button:hover{background:var(--soft)}
+#nav button.on{background:var(--ink);color:#fff}
+#nav button.on .n{background:var(--accent);color:#fff}
+#picker{display:flex;align-items:center;gap:6px}
+#picker button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px}
+#pickBtn{max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#pickBtn .k{color:var(--muted);font-weight:500}
+main{max-width:1440px;margin:0 auto;padding:22px 22px 80px}
+section.ch{display:none;animation:fade .35s ease}
+section.ch.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:44px;line-height:1.08;letter-spacing:-.02em;margin:8px 0 10px}
+h2{font-size:28px;letter-spacing:-.015em;margin:4px 0 6px}
+h3{font-size:16px;margin:0 0 8px}
+.lede{font-size:17px;color:var(--ink2);max-width:880px;margin:0 0 18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11.5px;font-weight:800;color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+.muted{color:var(--muted)} .small{font-size:13px} .tiny{font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--soft);color:var(--ink2);white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;font-weight:600;color:var(--ink)}
+.btn:hover{border-color:#cfccc0;background:#fbfaf6}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#2a3346}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+hr.s{border:0;border-top:1px solid var(--line);margin:14px 0}
+details>summary{cursor:pointer;font-weight:600;color:var(--ink2)}
+/* ---------- sentence block ---------- */
+.sent{font-size:22px;line-height:1.75;font-weight:500;letter-spacing:-.005em}
+.sent.small{font-size:17px;line-height:1.7}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+/* tokens */
+.tk{border-radius:6px;padding:1px 3px;margin:0 -1px;transition:background .2s, box-shadow .2s;position:relative}
+.tk[data-kind]{cursor:help}
+.tk.COURSE{background:#dbe7ff;box-shadow:inset 0 -2px #1d4ed8}
+.tk.GRADE{background:#fde7c8;box-shadow:inset 0 -2px #c2410c}
+.tk.AND{background:#d9f3e3;box-shadow:inset 0 -2px #15803d}
+.tk.OR{background:#fbe1e6;box-shadow:inset 0 -2px #be123c}
+.tk.SEMI,.tk.COMMA,.tk.LPAREN,.tk.RPAREN{background:#e9e7ff;box-shadow:inset 0 -2px #6d28d9;font-weight:800}
+.tk.PERMISSION,.tk.STANDING,.tk.PROGRAM,.tk.EXAM{background:#d6f2f0;box-shadow:inset 0 -2px #0f766e}
+.tk.CONC{background:#fff1b8;box-shadow:inset 0 -2px #a16207}
+.tk.LEVEL,.tk.DEPT,.tk.NUM,.tk.OR_HIGHER,.tk.FROM{background:#f3e3fb;box-shadow:inset 0 -2px #a21caf}
+.tk.WORD{background:transparent;box-shadow:inset 0 -1px #c9c6ba;color:var(--ink2)}
+.plain .tk{background:transparent!important;box-shadow:none!important;color:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend .tk{font-size:12px;font-weight:700;padding:2px 7px}
+.clause{display:inline;border-radius:8px;padding:3px 2px;margin:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.clauses .clause:nth-child(4n+1){background:rgba(29,78,216,.10);outline:2px solid rgba(29,78,216,.35)}
+.clauses .clause:nth-child(4n+2){background:rgba(194,65,12,.10);outline:2px solid rgba(194,65,12,.35)}
+.clauses .clause:nth-child(4n+3){background:rgba(15,118,110,.10);outline:2px solid rgba(15,118,110,.35)}
+.clauses .clause:nth-child(4n+4){background:rgba(124,58,237,.10);outline:2px solid rgba(124,58,237,.35)}
+.clause .cn{font-size:11px;font-weight:800;vertical-align:super;margin-right:2px;color:var(--muted)}
+/* ---------- formula tree ---------- */
+.tree{font-size:13.5px}
+.g{border-radius:12px;border:1.5px solid;padding:6px 8px 8px;margin:4px 0;position:relative;background:#fff}
+.g>.gh{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 5px 2px;display:flex;gap:6px;align-items:center}
+.g>.gb{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.g.AND{border-color:#86c8a0;background:#f6fcf8}.g.AND>.gh{color:#15803d}
+.g.OR{border-color:#f0a7b6;background:#fff7f8;border-style:dashed}.g.OR>.gh{color:#be123c}
+.g.NOF{border-color:#d7a3ea;background:#fcf7ff}.g.NOF>.gh{color:#a21caf}
+.lf{display:inline-flex;align-items:center;gap:5px;border-radius:9px;padding:4px 8px;background:#fff;border:1.5px solid #cfd6e4;font-weight:700;white-space:nowrap;transition:all .2s}
+.lf .sub{font-weight:600;font-size:11px;border-radius:5px;padding:0 5px;background:var(--soft);color:var(--ink2)}
+.lf .sub.gr{background:#fde7c8;color:#9a3412}
+.lf .sub.cc{background:#fff1b8;color:#854d0e}
+.lf.COURSE{border-color:#a9bff0}
+.lf.WILD{border-color:#d7a3ea}
+.lf.flag{border-color:#9fd8d2;background:#f3fbfa}
+.lf.extra{outline:2.5px dashed var(--bad);outline-offset:2px}
+.tree.eval .lf.y,.tree.eval .g.y{border-color:var(--ok);background:var(--okbg)}
+.tree.eval .lf.n{border-color:#e5b4b4;background:#fff;opacity:.75}
+.tree.eval .g.n{border-color:#e9c9c9;background:#fffafa}
+.tree.eval .g.y>.gh:after{content:"✓ met";color:var(--ok);margin-left:4px}
+.tree.eval .g.n>.gh:after{content:"✗ not met";color:var(--bad);margin-left:4px}
+.tree.eval .lf.y:before{content:"✓";color:var(--ok)}
+.tree.eval .lf.n:before{content:"✗";color:var(--bad)}
+.formula{font-family:var(--mono);font-size:12.5px;background:#f7f6f1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;word-break:break-word;color:var(--ink2)}
+.formula .op{color:var(--accent);font-weight:700}
+.formula .cd{color:var(--lora);font-weight:700}
+.formula .bad{background:#ffd6d6;color:var(--bad);border-radius:3px;font-weight:800}
+/* ---------- systems ---------- */
+.sys{border-top:5px solid;display:flex;flex-direction:column;gap:10px}
+.sys.rules{border-top-color:var(--rules)}.sys.fewshot{border-top-color:var(--fewshot)}.sys.lora{border-top-color:var(--lora)}.sys.lora_cd{border-top-color:var(--lora_cd)}.sys.gold{border-top-color:var(--gold)}
+.sysname{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:800;border-radius:999px;padding:4px 11px;font-size:13px}
+.verdict.eq{background:var(--okbg);color:var(--ok)}
+.verdict.neq{background:var(--badbg);color:var(--bad)}
+.verdict.invalid{background:#fff0e3;color:#9a3412}
+.verdict.undecided,.verdict.missing{background:var(--soft);color:var(--muted)}
+.how{font-size:12.5px;color:var(--ink2);background:#faf9f5;border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
+.ce{border-radius:10px;border:1px solid #f1c4c4;background:#fff8f8;padding:9px 11px;font-size:13px}
+.ce b.y{color:var(--ok)} .ce b.n{color:var(--bad)}
+.tchips{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}
+.tchip{font-size:12px;font-weight:700;border-radius:7px;padding:1px 7px;background:#eef2ff;color:#1e3a8a}
+.tchip.ip{background:#fff1b8;color:#854d0e}.tchip.fl{background:#d6f2f0;color:#115e59}.tchip.none{background:var(--soft);color:var(--muted)}
+.shot{border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12.5px;background:#fcfbf8}
+.shot .sim{float:right;font-weight:800;color:var(--fewshot)}
+.simbar{height:4px;background:var(--soft);border-radius:4px;margin:5px 0 4px}
+.simbar i{display:block;height:100%;border-radius:4px;background:var(--fewshot)}
+.seeds{display:flex;gap:6px}
+.seed{flex:1;border-radius:9px;padding:6px;text-align:center;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.seed.eq{background:var(--okbg);color:var(--ok)}.seed.neq{background:var(--badbg);color:var(--bad)}.seed.invalid{background:#fff0e3;color:#9a3412}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.strip div{border-radius:9px;padding:7px 4px;text-align:center;font-size:12px;font-weight:800;border:1px solid var(--line)}
+.strip .eq{background:var(--okbg);color:var(--ok)}.strip .neq{background:var(--badbg);color:var(--bad)}.strip .invalid{background:#fff0e3;color:#9a3412}
+.strip small{display:block;font-weight:600;color:var(--muted)}
+/* ---------- pipeline steps ---------- */
+.steps{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+.step{flex:1;min-width:150px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--card);cursor:pointer;transition:all .2s}
+.step b{display:block;font-size:13.5px}
+.step span{font-size:12px;color:var(--muted)}
+.step.on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(24,32,47,.08)}
+.step.done{border-color:#bfe3cb}
+.rulechip{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 9px;margin:3px;font-size:12.5px}
+.rulechip b{color:var(--rules)}
+/* ---------- checker ---------- */
+.trow{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.trow:last-child{border-bottom:0}
+.trow .tt{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:4px 7px;font-size:12px;font-weight:700;color:var(--ink2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button.on.f{background:var(--bad)}
+.seg button.on.ip{background:var(--warn)}
+.toggle{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;color:var(--ink2)}
+.toggle.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.bigv{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;border:1.5px solid var(--line);background:#fff}
+.bigv .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;font-size:17px;flex:none}
+.bigv.y .ic{background:var(--ok)} .bigv.n .ic{background:var(--bad)} .bigv.x .ic{background:#9ca3af}
+.bigv .lab{font-weight:800}
+.bigv.wrong{border-color:var(--bad);box-shadow:0 0 0 3px rgba(185,28,28,.12)}
+.bigv .tag{margin-left:auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px}
+.bigv .tag.r{background:var(--okbg);color:var(--ok)} .bigv .tag.w{background:var(--bad);color:#fff}
+/* ---------- decoding ---------- */
+.dec{font-family:var(--mono);font-size:15px;line-height:2;background:#0f1522;color:#d7deea;border-radius:12px;padding:14px 16px;min-height:64px;word-break:break-word}
+.dec .p{border-radius:4px;padding:1px 1px}
+.dec .p.new{background:#7c3aed;color:#fff;animation:pop .35s ease}
+.dec .cur{display:inline-block;width:9px;height:18px;background:#f2b705;vertical-align:-3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}} @keyframes pop{from{transform:scale(1.25)}to{transform:none}}
+.allowed{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.allowed span{font-family:var(--mono);font-size:12px;border-radius:7px;padding:2px 7px;background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe}
+.allowed span.pick{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.allowed span.blocked{background:#fee2e2;color:#991b1b;border-color:#fecaca;text-decoration:line-through}
+.gbox{font-family:var(--mono);font-size:15px;width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
+.gbox.ok{border-color:var(--ok)} .gbox.part{border-color:var(--accent2)} .gbox.bad{border-color:var(--bad)}
+.mask{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px;margin-top:8px}
+.mask span{font-family:var(--mono);font-size:11.5px;border-radius:7px;padding:4px 6px;text-align:center;border:1px solid var(--line);background:#fafaf7;color:#9ca3af;text-decoration:line-through}
+.mask span.a{background:#ede9fe;color:#5b21b6;border-color:#ddd6fe;text-decoration:none;font-weight:700}
+/* ---------- charts ---------- */
+svg text{font-family:var(--sans)}
+.chart{width:100%;height:auto}
+.legendc{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:600;margin:6px 0}
+.legendc i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .v{font-size:34px;font-weight:850;letter-spacing:-.02em;line-height:1.05}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
+.bar{height:26px;border-radius:7px;background:var(--soft);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar span{position:absolute;left:10px;top:3px;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+/* ---------- hybrid ---------- */
+.mx{display:grid;grid-template-columns:120px 1fr 1fr;gap:6px;font-weight:700;text-align:center}
+.mx div{border-radius:10px;padding:12px 6px}
+.mx .h{background:transparent;color:var(--muted);font-size:12.5px;padding:6px}
+.mx .c{font-size:26px;cursor:pointer;border:2px solid transparent}
+.mx .c small{display:block;font-size:11.5px;font-weight:600;opacity:.8}
+.mx .c.sel{border-color:var(--ink)}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.fbox{border:2px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;font-weight:700;text-align:center;min-width:120px}
+.fbox small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.arrow{font-size:22px;color:var(--muted)}
+.idl{display:flex;flex-wrap:wrap;gap:5px}
+.idl button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;font-family:var(--mono)}
+.idl button:hover{background:var(--ink);color:#fff}
+/* ---------- gallery ---------- */
+.err{cursor:pointer;transition:transform .15s, box-shadow .15s}
+.err:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(20,25,40,.1)}
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;background:rgba(15,20,32,.45);display:none;z-index:50;align-items:flex-start;justify-content:center;padding-top:8vh}
+#modal.on{display:flex}
+#modal .box{width:min(900px,94vw);max-height:80vh;display:flex;flex-direction:column;background:var(--card);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.3);overflow:hidden}
+#q{border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:17px;outline:none}
+#filters{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+#filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#list{overflow:auto;padding:6px}
+.li{display:grid;grid-template-columns:62px 80px 1fr 118px;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;align-items:center;font-size:13.5px}
+.li:hover,.li.hl{background:var(--soft)}
+.li .vd{display:flex;gap:3px}
+.li .vd i{width:20px;height:8px;border-radius:3px;display:inline-block}
+i.eq{background:var(--ok)} i.neq{background:var(--bad)} i.invalid{background:#f59e0b} i.undecided,i.missing{background:#cbd5e1}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch}
+@media(max-width:1100px){.hero{grid-template-columns:1fr}}
+.pipe{display:flex;align-items:stretch;gap:0;margin:14px 0}
+.pipe .pp{flex:1;padding:12px;border:1.5px solid var(--line);background:#fff;text-align:center;font-weight:700;font-size:13.5px;position:relative}
+.pipe .pp:first-child{border-radius:12px 0 0 12px}.pipe .pp:last-child{border-radius:0 12px 12px 0}
+.pipe .pp+.pp{border-left:0}
+.pipe .pp small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+.note{border-left:4px solid var(--accent2);background:var(--warnbg);padding:9px 12px;border-radius:0 10px 10px 0;font-size:13.5px}
+.foot{margin-top:28px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div id="top"><div id="bar">
+  <div id="brand">prereq<span>→</span>logic</div>
+  <nav id="nav"></nav>
+  <div id="picker">
+    <button id="prevS" title="Previous sentence ( [ )">‹</button>
+    <button id="pickBtn" title="Pick a sentence ( / )"></button>
+    <button id="nextS" title="Next sentence ( ] )">›</button>
+  </div>
+</div></div>
+<main id="main"></main>
+<div id="modal"><div class="box">
+  <input id="q" placeholder="Search 280 dev + test sentences by id, course or words…" autocomplete="off">
+  <div id="filters"></div>
+  <div id="list"></div>
+</div></div>
+<script>const DATA=/*__DATA__*/null;</script>
+<script>
+"use strict";
+/* ======================================================================
+   Data + helpers
+   ====================================================================== */
+const ROWS = DATA.rows, BY = Object.fromEntries(ROWS.map(r => [r.id, r]));
+const TITLES = DATA.titles, TRAIN = DATA.train;
+const SYS = {
+  rules:   {name:"Rule parser",     short:"Rules",          color:"var(--rules)",   how:"24 hand-written rules over a regex tokenizer. No learning."},
+  fewshot: {name:"Few-shot prompt", short:"Few-shot",       color:"var(--fewshot)", how:"Qwen2.5-Coder-1.5B, frozen. Prompt = DSL spec + the 8 most similar train sentences with their formulas."},
+  lora:    {name:"LoRA fine-tune",  short:"LoRA",           color:"var(--lora)",    how:"Same 1.5B model + a LoRA adapter trained on all 259 train pairs. One-line prompt, greedy decoding."},
+  lora_cd: {name:"LoRA + grammar",  short:"LoRA + grammar", color:"var(--lora_cd)", how:"Same adapter, but every generated token is masked by the formula grammar (prereq.lark), so output always parses."},
+};
+const MAIN4 = ["rules","fewshot","lora","lora_cd"];
+const VLABEL = {eq:"Equivalent to gold", neq:"Different meaning", invalid:"Invalid formula", undecided:"Undecided", missing:"No output"};
+const VICON = {eq:"✓", neq:"✗", invalid:"⚠", undecided:"?", missing:"–"};
+const GRADES = ["D-","D","D+","C-","C","C+","B-","B","B+","A-","A","A+"];
+const RANK = Object.fromEntries(GRADES.map((g,i)=>[g,i]));
+const LABELS = {PERMISSION:["DEPT","INSTR"], STANDING:["FRESH","SOPH","JUNIOR","SENIOR","GRAD"], OTHER:["PROGRAM","EXAM","MISC"]};
+const FLAGNAME = {"PERMISSION:DEPT":"Department permission","PERMISSION:INSTR":"Instructor permission","STANDING:FRESH":"Freshman standing","STANDING:SOPH":"Sophomore standing","STANDING:JUNIOR":"Junior standing","STANDING:SENIOR":"Senior standing","STANDING:GRAD":"Graduate standing","OTHER:PROGRAM":"Admitted to the program","OTHER:EXAM":"Exam / placement met","OTHER:MISC":"Other condition met"};
+const SHOWCASE = [
+  ["S0123","A clean one: grades, a wildcard and three clauses. Every system gets it right."],
+  ["S0117","The CHEM trap: “A and B; or C”. Rules group it right, every LLM regroups it."],
+  ["S0088","“; or … . And” scope: only rules and LoRA + grammar keep MATH206 as an alternative to everything."],
+  ["S0109","“Must have completed INST301”. Free LoRA invents concurrent enrollment; the grammar run doesn’t."],
+  ["S0080","“Permission of student’s advisor”: wording outside the rule lexicon. LoRA reads it, rules can’t."],
+  ["S0219","“Accepted into Aerospace Honors Program”: rules fall back to OTHER(MISC), LoRA says PROGRAM."],
+  ["S0260","Free decoding writes COURSE(ECON305,INTERMEDIATE), which is not a formula."],
+  ["S0119","Free LoRA writes PERMISSION(PROGRAM); the grammar forces a legal label and it comes out right."],
+  ["S0168","A three-level chain. Rules nail it; all three LLM systems flatten the nesting."],
+];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = (s, el=document) => el.querySelector(s);
+const pct = x => (100*x).toFixed(1);
+function h(html){ const t=document.createElement("template"); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+
+/* ---------- DSL parser (mirrors src/prereq/dsl.py) ---------- */
+function dslTokens(s){
+  const re=/\s*(?:([A-Za-z0-9+\-]+)|([(),]))/y; const out=[]; s=s.trim(); re.lastIndex=0;
+  while(re.lastIndex<s.length){ const m=re.exec(s); if(!m) throw new Error("bad char"); out.push(m[1]||m[2]); }
+  return out;
+}
+function parseDSL(s){
+  if(typeof s!=="string") return null;
+  try{
+    const t=dslTokens(s); let i=0;
+    const peek=()=>t[i], take=w=>{ if(i>=t.length) throw 0; const x=t[i++]; if(w!==undefined&&x!==w) throw 0; return x; };
+    const node=()=>{
+      const name=take(); take("(");
+      let n;
+      if(name==="COURSE"){
+        const code=take(); if(!/^[A-Z]{4}\d{3}[A-Z]?$/.test(code)) throw 0;
+        let g=null,c=false;
+        while(peek()===","){ take(","); const x=take(); if(x==="CONC"&&!c) c=true; else if(GRADES.includes(x)&&g===null&&!c) g=x; else throw 0; }
+        n={op:"COURSE",code,min_grade:g,concurrent:c};
+      } else if(name==="AND"||name==="OR"){ const a=nodes(); if(a.length<2) throw 0; n={op:name,args:a}; }
+      else if(name==="NOF"){ const k=take(); if(!/^\d+$/.test(k)||+k<1) throw 0; take(","); n={op:"NOF",n:+k,args:nodes()}; }
+      else if(name==="WILD"){ const d=take(); if(!/^[A-Z]{4}$/.test(d)) throw 0; take(","); const lo=take(); take(","); const hi=take();
+        if(!/^[1-9]\d{2}$/.test(lo)||!/^[1-9]\d{2}$/.test(hi)||+lo>+hi) throw 0; n={op:"WILD",dept:d,min_level:+lo,max_level:+hi}; }
+      else if(LABELS[name]){ const l=take(); if(!LABELS[name].includes(l)) throw 0; n={op:name,label:l}; }
+      else throw 0;
+      take(")"); return n;
+    };
+    const nodes=()=>{ const a=[node()]; while(peek()===","){ take(","); a.push(node()); } return a; };
+    const n=node(); if(i!==t.length) throw 0; return n;
+  }catch(e){ return null; }
+}
+function atomKey(n){
+  if(n.op==="COURSE") return `COURSE:${n.code}@${n.min_grade||"any"}${n.concurrent?"+CONC":""}`;
+  if(n.op==="WILD") return `WILD:${n.dept}:${n.min_level}-${n.max_level}`;
+  return `${n.op}:${n.label}`;
+}
+function atoms(n, out=new Set()){ if(n.args) n.args.forEach(a=>atoms(a,out)); else out.add(atomKey(n)); return out; }
+function leaves(n, out=[]){ if(n.args) n.args.forEach(a=>leaves(a,out)); else out.push(n); return out; }
+
+/* ---------- executor (mirrors src/prereq/executor.py) ---------- */
+function courseOk(n,t){ const g=t.courses[n.code]; const need=n.min_grade?RANK[n.min_grade]:0;
+  if(g in RANK && RANK[g]>=need) return true; return !!n.concurrent && t.in_progress.includes(n.code); }
+function wildCodes(n,t){ const out=new Set(); for(const [c,g] of Object.entries(t.courses)){ const m=/^([A-Z]{4})(\d{3})/.exec(c);
+  if(m && g in RANK && m[1]===n.dept && +m[2]>=n.min_level && +m[2]<=n.max_level) out.add(c);} return out; }
+function evaluate(n,t){
+  switch(n.op){
+    case "AND": return n.args.every(a=>evaluate(a,t));
+    case "OR": return n.args.some(a=>evaluate(a,t));
+    case "COURSE": return courseOk(n,t);
+    case "WILD": return wildCodes(n,t).size>0;
+    case "NOF": { const c=new Set(); let extra=0; for(const a of n.args){ if(a.op==="COURSE"){ if(courseOk(a,t)) c.add(a.code);} else if(a.op==="WILD"){ wildCodes(a,t).forEach(x=>c.add(x)); } else extra+=evaluate(a,t)?1:0; } return c.size+extra>=n.n; }
+    default: return t.flags.includes(`${n.op}:${n.label}`);
+  }
+}
+
+/* ---------- rendering formulas ---------- */
+function fmtFormula(s, badAt){
+  if(typeof s!=="string") return '<span class="muted">(no output)</span>';
+  let html="", i=0;
+  const parts=s.split(/(\b(?:AND|OR|NOF|COURSE|WILD|PERMISSION|STANDING|OTHER)(?=\()|\b[A-Z]{4}\d{3}[A-Z]?\b)/);
+  for(const p of parts){
+    const start=i; i+=p.length;
+    let piece;
+    if(/^(AND|OR|NOF|COURSE|WILD|PERMISSION|STANDING|OTHER)$/.test(p)) piece=`<span class="op">${p}</span>`;
+    else if(/^[A-Z]{4}\d{3}[A-Z]?$/.test(p)) piece=`<span class="cd">${p}</span>`;
+    else piece=esc(p);
+    if(badAt!=null && badAt>=start && badAt<i){
+      const k=badAt-start; const rest=p.slice(k); const m=/^[^,() ]+/.exec(rest); const len=m?m[0].length:1;
+      piece=esc(p.slice(0,k))+`<span class="bad">${esc(rest.slice(0,len))}</span>`+esc(rest.slice(len));
+    }
+    html+=piece;
+  }
+  return html;
+}
+function leafHTML(n, extra){
+  const cls=["lf"]; let inner;
+  if(n.op==="COURSE"){ cls.push("COURSE");
+    inner=`${n.code}${n.min_grade?`<span class="sub gr">≥ ${n.min_grade}</span>`:""}${n.concurrent?`<span class="sub cc">or taking now</span>`:""}`;
+  } else if(n.op==="WILD"){ cls.push("WILD"); inner=`any ${n.dept} ${n.min_level}–${n.max_level===999?"up":n.max_level}`; }
+  else { cls.push("flag"); inner=FLAGNAME[`${n.op}:${n.label}`]||`${n.op}(${n.label})`; }
+  if(extra) cls.push("extra");
+  const title = n.op==="COURSE" ? (TITLES[n.code]||"") : "";
+  return `<span class="${cls.join(" ")}" data-k="${esc(atomKey(n))}" title="${esc(title)}${extra?" — not in the gold formula":""}">${inner}</span>`;
+}
+function treeHTML(n, opt={}, depth=0){
+  if(!n.args) return leafHTML(n, opt.gold && !opt.gold.has(atomKey(n)));
+  const head = n.op==="AND"?"All of":n.op==="OR"?"Any one of":`At least ${n.n} of`;
+  let st=""; if(opt.t) st = evaluate(n,opt.t)?" y":" n";
+  return `<div class="g ${n.op}${st}"><div class="gh">${head}</div><div class="gb">${n.args.map(a=>treeHTML(a,opt,depth+1)).join("")}</div></div>`;
+}
+function renderTree(formula, opt={}){
+  const n=parseDSL(formula);
+  if(!n) return `<div class="formula">${fmtFormula(formula)}</div><div class="tiny muted" style="margin-top:4px">Does not parse, so there is no tree.</div>`;
+  let html=`<div class="tree${opt.t?" eval":""}">${treeHTML(n,opt)}</div>`;
+  if(opt.t){ // colour leaves
+    const tmp=document.createElement("div"); tmp.innerHTML=html;
+    tmp.querySelectorAll(".lf").forEach(el=>{ const k=el.dataset.k; const leaf=leaves(n).find(l=>atomKey(l)===k); if(leaf) el.classList.add(evaluate(leaf,opt.t)?"y":"n"); });
+    html=tmp.innerHTML;
+  }
+  return html;
+}
+function verdictHTML(v, rew){ return `<span class="verdict ${v}">${VICON[v]} ${VLABEL[v]}${v==="eq"&&rew?" <span style='font-weight:600'>(worded differently)</span>":""}</span>`; }
+function transcriptChips(t){
+  const out=[];
+  for(const [c,g] of Object.entries(t.courses)) out.push(`<span class="tchip" title="${esc(TITLES[c]||"")}">${c} · ${g}</span>`);
+  for(const c of t.in_progress) out.push(`<span class="tchip ip">${c} · taking now</span>`);
+  for(const f of t.flags) out.push(`<span class="tchip fl">${esc(FLAGNAME[f]||f)}</span>`);
+  if(!out.length) out.push(`<span class="tchip none">nothing completed, no flags</span>`);
+  return `<div class="tchips">${out.join("")}</div>`;
+}
+function sentenceHTML(r, mode){ // mode: "plain" | "tokens" | "clauses"
+  const txt=r.text;
+  if(mode==="clauses"){
+    return `<span class="clauses">${clauses(txt).map((c,i)=>`<span class="clause"><span class="cn">${i+1}</span>${tokenSpan(r,c[0],c[1])}</span>`).join(" ")}</span>`;
+  }
+  return `<span class="${mode==="plain"?"plain":""}">${tokenSpan(r,0,txt.length)}</span>`;
+}
+function tokenSpan(r, a, b){
+  let html="", pos=a;
+  for(const [kind,val,s,e] of r.tokens){
+    if(e<=a||s>=b) continue;
+    if(s>pos) html+=esc(r.text.slice(pos,s));
+    const tip = kind + (val!==null&&val!==undefined?` = ${val}`:"");
+    html+=`<span class="tk ${kind}" data-kind="${kind}" title="${esc(tip)}">${esc(r.text.slice(s,e))}</span>`; pos=e;
+  }
+  if(pos<b) html+=esc(r.text.slice(pos,b));
+  return html;
+}
+// R1 + R2 of the rule parser: sentence-boundary periods become semicolons, split on top-level ";"
+function clauses(txt){
+  const out=[]; let depth=0, start=0;
+  for(let i=0;i<txt.length;i++){
+    const c=txt[i];
+    if(c==="(") depth++; else if(c===")") depth=Math.max(0,depth-1);
+    else if(depth===0 && (c===";" || (c==="." && /^\.\s+[A-Z]/.test(txt.slice(i,i+3))))){ out.push([start,i+1]); start=i+1; while(txt[start]===" ") start++; }
+  }
+  if(start<txt.length) out.push([start,txt.length]);
+  return out.filter(([a,b])=>txt.slice(a,b).trim());
+}
+
+/* ======================================================================
+   State + navigation
+   ====================================================================== */
+const CHAPTERS = [
+  {id:"intro",   name:"Problem"},
+  {id:"read",    name:"Reading"},
+  {id:"compare", name:"Four parsers"},
+  {id:"check",   name:"Checker"},
+  {id:"grammar", name:"Grammar"},
+  {id:"results", name:"Results"},
+  {id:"hybrid",  name:"Hybrid"},
+  {id:"errors",  name:"Errors"},
+];
+const S = { ch:0, id:"S0123", step:3, t:null, dec:{i:0,timer:null}, hybSplit:"test", hybCell:null, filter:"showcase" };
+function row(){ return BY[S.id]; }
+function setSentence(id, ch){
+  if(!BY[id]) return; S.id=id; S.t=null; S.dec.i=0; stopDecode();
+  if(ch!==undefined) S.ch=ch;
+  location.hash=`${CHAPTERS[S.ch].id}/${S.id}`; render();
+}
+function setChapter(i){ S.ch=Math.max(0,Math.min(CHAPTERS.length-1,i)); stopDecode(); location.hash=`${CHAPTERS[S.ch].id}/${S.id}`; render(); window.scrollTo({top:0}); }
+function buildNav(){
+  $("#nav").innerHTML = CHAPTERS.map((c,i)=>`<button data-i="${i}"><span class="n">${i}</span>${c.name}</button>`).join("");
+  $("#nav").onclick = e => { const b=e.target.closest("button"); if(b) setChapter(+b.dataset.i); };
+}
+function render(){
+  document.querySelectorAll("#nav button").forEach((b,i)=>b.classList.toggle("on",i===S.ch));
+  const r=row();
+  $("#pickBtn").innerHTML=`${r.id} <span class="k">· ${r.course} · ${esc(r.text.slice(0,38))}${r.text.length>38?"…":""}</span>`;
+  const m=$("#main"); m.innerHTML="";
+  const sec=h(`<section class="ch on"></section>`); m.appendChild(sec);
+  RENDER[CHAPTERS[S.ch].id](sec, r);
+}
+function sentHeader(r, mode="tokens", small){
+  const v = MAIN4.map(k=>`<i class="${r.sys[k].v}" title="${SYS[k].short}: ${VLABEL[r.sys[k].v]}" style="width:22px;height:8px;border-radius:3px;display:inline-block"></i>`).join("");
+  return `<div class="card">
+    <div class="meta"><span class="pill">${r.id}</span><span class="pill" title="${esc(TITLES[r.course]||"")}">${r.course}${TITLES[r.course]?` · ${esc(TITLES[r.course])}`:""}</span>
+    <span class="pill">${r.split} split</span><span class="pill">${r.bucket}</span>${r.amb?'<span class="pill" style="background:var(--warnbg);color:var(--warn)">gold flagged ambiguous</span>':""}
+    <span class="sp"></span><span class="row tiny muted" style="gap:4px">${v}</span></div>
+    <div class="sent ${small?"small":""}">${sentenceHTML(r,mode)}</div></div>`;
+}
+function jump(id, ch=2){ return `<button class="btn" data-jump="${id}" data-ch="${ch}">${id} →</button>`; }
+document.addEventListener("click", e=>{
+  const j=e.target.closest("[data-jump]"); if(j){ setSentence(j.dataset.jump, j.dataset.ch!==undefined? +j.dataset.ch : S.ch); window.scrollTo({top:0}); }
+  const c=e.target.closest("[data-go]"); if(c){ setChapter(+c.dataset.go); }
+});
+
+/* ======================================================================
+   Chapter 0: the problem
+   ====================================================================== */
+const RENDER = {};
+RENDER.intro = (el, r) => {
+  const test=ROWS.filter(x=>x.split==="test");
+  const acc=k=>test.filter(x=>x.sys[k].v==="eq").length/test.length;
+  el.innerHTML = `
+  <div class="eyebrow">MSML 641 · UMD prerequisite parser · the LLM side</div>
+  <h1>From catalog English<br>to logic a computer can check.</h1>
+  <p class="lede">Every UMD course lists its prerequisites as a sentence written for humans. We turn each sentence into a small formula,
+  then check it against a student's transcript. The hard part is the language: semicolons that change scope, “or” that binds loosely,
+  permissions phrased fifty ways. This page walks through it on real sentences, using the real model outputs.</p>
+  <div class="hero">
+    <div class="card">
+      <div class="row"><h3 style="margin:0">One sentence, start to finish</h3><span class="sp"></span><button class="btn" id="rnd">🎲 Random sentence</button></div>
+      <div class="sent small" style="margin:10px 0 6px">${sentenceHTML(r,"plain")}</div>
+      <div class="pipe">
+        <div class="pp">English<small>catalog text</small></div>
+        <div class="pp">Parser<small>rules or an LLM</small></div>
+        <div class="pp">Formula<small>AND / OR / NOF …</small></div>
+        <div class="pp">Verdict<small>for a transcript</small></div>
+      </div>
+      <div class="formula">${fmtFormula(r.gold)}</div>
+      <div style="margin-top:10px">${renderTree(r.gold)}</div>
+      <div class="row" style="margin-top:12px"><button class="btn pri" data-go="1">See how it is read →</button><button class="btn" data-go="2">Compare the four parsers</button><button class="btn" data-go="3">Check a transcript</button></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card grid g2" style="gap:18px">
+        <div class="kpi"><div class="v">539</div><div class="l">labelled sentences · 259 train / 80 dev / 200 test</div></div>
+        <div class="kpi"><div class="v">4</div><div class="l">held-out departments in test (CHEM BIOE ENAE ECON)</div></div>
+        <div class="kpi"><div class="v" style="color:var(--lora)">${pct(acc("lora"))}%</div><div class="l">LoRA 1.5B, seed 0 (mean of 3 seeds: 82.2%)</div></div>
+        <div class="kpi"><div class="v" style="color:var(--rules)">${pct(acc("rules"))}%</div><div class="l">hand-written rule parser</div></div>
+        <div class="kpi"><div class="v" style="color:var(--lora_cd)">100%</div><div class="l">valid formulas with grammar-constrained decoding</div></div>
+        <div class="kpi"><div class="v" style="color:var(--ok)">89.0%</div><div class="l">rules + LoRA hybrid router on test</div></div>
+      </div>
+      <div class="card">
+        <h3>How we score: meaning, not spelling</h3>
+        <p class="small" style="margin:0 0 8px">A prediction counts as right when it is <b>logically equivalent</b> to the gold formula:
+        no transcript can make one true and the other false. SymPy's SAT solver searches for such a transcript; if none exists, they mean the same thing.
+        So <code>OR(A, B)</code> = <code>OR(B, A)</code>, and nesting or order never matter.</p>
+        <p class="small muted" style="margin:0">Everything on this page is precomputed from <code>experiments/preds</code> and <code>gold_v1</code>.
+        No GPU, no network. Keys: <span class="kbd">←</span> <span class="kbd">→</span> chapters, <span class="kbd">/</span> pick a sentence, <span class="kbd">[</span> <span class="kbd">]</span> previous / next.</p>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin:24px 0 10px">Good sentences to show</h3>
+  <div class="grid g3">${SHOWCASE.map(([id,txt])=>{ const x=BY[id]; return `<div class="card err" data-jump="${id}" data-ch="2">
+     <div class="row" style="margin-bottom:6px"><span class="pill">${id}</span><span class="pill">${x.course}</span><span class="sp"></span>${MAIN4.map(k=>`<i class="${x.sys[k].v}" style="width:18px;height:7px;border-radius:3px;display:inline-block" title="${SYS[k].short}"></i>`).join(" ")}</div>
+     <div class="small" style="font-weight:600;margin-bottom:6px">${esc(x.text.length>120?x.text.slice(0,120)+"…":x.text)}</div>
+     <div class="tiny muted">${txt}</div></div>`; }).join("")}</div>
+  <p class="foot">Built from the repository by <code>scripts/build_nlp_demo.py</code>. Bars on each card: Rules · Few-shot · LoRA · LoRA + grammar (green = equivalent to gold, red = different meaning, amber = invalid).</p>`;
+  $("#rnd",el).onclick=()=>{ const pool=ROWS.filter(x=>x.text.length>50&&x.text.length<200); setSentence(pool[Math.floor(Math.random()*pool.length)].id); };
+};
+
+/* ======================================================================
+   Chapter 1: reading the sentence (the rule pipeline, step by step)
+   ====================================================================== */
+const STEPS = [
+  {t:"1 · Normalize", d:"clean whitespace and quotes"},
+  {t:"2 · Tokenize", d:"regex lexer: courses, grades, connectives"},
+  {t:"3 · Segment clauses", d:"split on top-level ; and sentence breaks"},
+  {t:"4 · Build the tree", d:"fold connectives, attach grades"},
+];
+RENDER.read = (el, r) => {
+  const st=S.step;
+  const kinds=[...new Set(r.tokens.map(t=>t[0]))];
+  const KIND_DOC={COURSE:"course code",GRADE:"grade phrase",AND:"and",OR:"or",SEMI:"semicolon",COMMA:"comma",LPAREN:"(",RPAREN:")",PERMISSION:"permission phrase",STANDING:"class standing",PROGRAM:"program phrase",EXAM:"exam phrase",CONC:"concurrent phrase",LEVEL:"N00-level",DEPT:"department",NUM:"number",OR_HIGHER:"or higher",FROM:"from",WORD:"other word"};
+  const counts={}; r.tokens.forEach(t=>counts[t[0]]=(counts[t[0]]||0)+1);
+  const mode = st===0?"plain":st===1?"tokens":"clauses";
+  el.innerHTML = `
+  <div class="eyebrow">Chapter 1</div><h2>Reading the sentence: what the language looks like to a parser</h2>
+  <p class="lede">Before any model: this is what the rule-based baseline does, and it is the clearest picture of the linguistic structure every system has to recover. Click through the steps.</p>
+  <div class="steps">${STEPS.map((s,i)=>`<div class="step ${i===st?"on":i<st?"done":""}" data-step="${i}"><b>${s.t}</b><span>${s.d}</span></div>`).join("")}</div>
+  ${sentHeader(r, mode)}
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      ${st===0?`<h3>Normalized text</h3><p class="small">Catalog text comes from the scrape with stray spaces and curly quotes. <code>textnorm.clean_text</code> fixes those. Nothing else changes. The parser then works on this string.</p>
+         <div class="formula" style="font-size:13.5px">${esc(r.text)}</div><p class="small muted">${r.text.split(/\s+/).length} words, ${r.text.length} characters.</p>`:""}
+      ${st===1?`<h3>Tokens (${r.tokens.length})</h3><p class="small">The lexer tries patterns in a fixed order at each position: multi-word phrases first (“permission of the … department”, “must have completed or be concurrently enrolled in”), then grades, course codes, connectives and punctuation. Hover any token in the sentence above.</p>
+         <div class="legend">${kinds.map(k=>`<span class="tk ${k}">${k} <span class="muted" style="font-weight:600">${KIND_DOC[k]||""} ×${counts[k]}</span></span>`).join("")}</div>
+         <hr class="s"><div class="small"><b>Why this is the hard part.</b> The same word does different jobs: “or” inside a list is a choice, “; or” after a semicolon is a choice between whole clauses, and “. And” opens a new top-level requirement. Grades like “Minimum grade of C-” scope over courses that come later.</div>`:""}
+      ${st===2?`<h3>Clauses (${clauses(r.text).length})</h3><p class="small">Rule R2 turns a period before a capital letter into a semicolon, and R1 splits on semicolons outside parentheses. Each coloured block is one clause. Its leading “and” / “or” decides how it joins what came before, folded <b>left to right</b>: that is the guideline the gold labels follow too.</p>
+         <ol class="small" style="padding-left:18px">${clauses(r.text).map(([a,b])=>`<li style="margin-bottom:4px">${esc(r.text.slice(a,b))}</li>`).join("")}</ol>`:""}
+      ${st===3?`<h3>Rules that fired</h3><p class="small">The rule parser's own trace for this sentence (<code>parse_rules_debug</code>):</p>
+         <div>${r.fired.length?r.fired.map(id=>`<span class="rulechip"><b>${id}</b>${esc(DATA.rules[id]||"")}</span>`).join(""):'<span class="muted small">No rules fired.</span>'}</div>
+         <hr class="s"><h3>Rule output</h3><div class="formula">${fmtFormula(r.sys.rules.pred)}</div><div style="margin-top:8px">${verdictHTML(r.sys.rules.v, r.sys.rules.rew)}</div>`:""}
+    </div>
+    <div class="card">
+      <h3>${st<3?"Where this is heading: the gold formula":"Gold formula (human-labelled)"}</h3>
+      <div class="formula" style="margin-bottom:10px">${fmtFormula(r.gold)}</div>
+      ${renderTree(r.gold)}
+      ${st===3?`<hr class="s"><h3>Rule parser's tree</h3>${renderTree(r.sys.rules.pred,{gold:atoms(parseDSL(r.gold)||{op:"X",label:""})})}`:""}
+      <div class="row" style="margin-top:12px"><span class="sp"></span>${st<3?`<button class="btn pri" id="nextStep">Next step →</button>`:`<button class="btn pri" data-go="2">Now let the LLMs try →</button>`}</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>The target language (DSL), in one table</h3>
+    <div class="grid g4 small">
+      <div><code>COURSE(CMSC330,C-)</code><br><span class="muted">completed with at least C-</span></div>
+      <div><code>COURSE(MATH140,CONC)</code><br><span class="muted">completed, or taking it now</span></div>
+      <div><code>AND(a, b, …)</code> / <code>OR(a, b, …)</code><br><span class="muted">all of / any of</span></div>
+      <div><code>NOF(2, a, b, …)</code><br><span class="muted">at least 2 distinct courses</span></div>
+      <div><code>WILD(MATH,400,499)</code><br><span class="muted">any MATH 400-level course</span></div>
+      <div><code>PERMISSION(DEPT|INSTR)</code><br><span class="muted">department / instructor</span></div>
+      <div><code>STANDING(JUNIOR)</code><br><span class="muted">class standing</span></div>
+      <div><code>OTHER(PROGRAM|EXAM|MISC)</code><br><span class="muted">program, exam, anything else</span></div>
+    </div>
+  </div>`;
+  el.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{S.step=+b.dataset.step; render();});
+  const n=$("#nextStep",el); if(n) n.onclick=()=>{S.step++; render();};
+};
+
+/* ======================================================================
+   Chapter 2: four parsers, one sentence
+   ====================================================================== */
+function ceHTML(e, name){
+  if(!e.ce) return "";
+  const {t,gold,pred}=e.ce;
+  return `<div class="ce"><b>Why it matters.</b> A student with ${transcriptChips(t)}
+    is <b class="${gold?"y":"n"}">${gold?"eligible":"not eligible"}</b> under the gold formula, but ${name} says <b class="${pred?"y":"n"}">${pred?"eligible":"not eligible"}</b>.
+    <div style="margin-top:6px"><button class="btn" data-ce="${name}" style="padding:3px 9px;font-size:12px">Load this student in the checker →</button></div></div>`;
+}
+function sysCard(r, k){
+  const e=r.sys[k]; const s=SYS[k];
+  const goldAtoms=atoms(parseDSL(r.gold));
+  let extra="";
+  if(k==="rules"){
+    extra=`<details><summary>Rules that fired (${r.fired.length})</summary><div style="margin-top:6px">${r.fired.map(id=>`<span class="rulechip"><b>${id}</b>${esc(DATA.rules[id]||"")}</span>`).join("")}</div></details>`;
+  }
+  if(k==="fewshot"){
+    const shots=r.shots.slice().reverse().slice(0,3);
+    extra=`<details><summary>Retrieved examples in the prompt (top 3 of 8)</summary>
+      <p class="tiny muted" style="margin:6px 0">Retrieval: cosine similarity of word uni+bigrams with course codes masked as &lt;c&gt;. The most similar example goes last, right before the question.</p>
+      ${shots.map(([id,sim])=>`<div class="shot" style="margin-bottom:6px"><span class="sim">${sim.toFixed(2)}</span><b>${id}</b> · ${esc(TRAIN[id].text)}<div class="simbar"><i style="width:${Math.round(sim*100)}%"></i></div><div class="formula" style="font-size:11.5px;padding:5px 7px">${fmtFormula(TRAIN[id].gold)}</div></div>`).join("")}
+      <button class="btn" data-prompt style="font-size:12px;padding:3px 9px">Show the full prompt</button></details>`;
+  }
+  if(k==="lora"){
+    const sd=["lora","lora_s1","lora_s2"].map((kk,i)=>`<div class="seed ${r.sys[kk].v}">seed ${i}<br>${VICON[r.sys[kk].v]}</div>`).join("");
+    extra=`<div><div class="tiny muted" style="margin-bottom:4px;font-weight:700">Three training seeds, same sentence</div><div class="seeds">${sd}</div>
+      <div class="tiny muted" style="margin-top:4px">${r.hyb.agree3?"All three seeds give equivalent formulas: a confident answer.":"Seeds disagree: a sign the model is unsure (the hybrid router uses this)."}</div></div>
+      <div><div class="tiny muted" style="margin-bottom:4px;font-weight:700">Same sentence as training data grows (seed 0)</div><div class="strip">${[["lora_n50",50],["lora_n100",100],["lora_n200",200],["lora",259]].map(([kk,n])=>`<div class="${r.sys[kk].v}">${VICON[r.sys[kk].v]}<small>N=${n}</small></div>`).join("")}</div></div>`;
+  }
+  if(k==="lora_cd"){
+    const free=r.sys.lora;
+    extra = free.v==="invalid" ? `<div class="how" style="border-color:#ddd6fe;background:#f5f3ff"><b>The grammar earned its keep here.</b> Free decoding wrote an invalid formula; under the grammar the same adapter could only produce a legal one. <button class="btn" data-go="4" style="font-size:12px;padding:2px 8px;margin-left:4px">See the decoding →</button></div>`
+      : (free.pred!==e.pred ? `<div class="how">Free LoRA wrote something else here (${VLABEL[free.v].toLowerCase()}). Same weights, different decoding path: the mask changes which token wins at some step.</div>`:`<div class="how">Identical to the free LoRA output: the grammar never had to intervene.</div>`);
+  }
+  const raw = e.raw && k!=="rules" ? `<details><summary>Raw model text${e.rep?" (auto-repaired)":""}</summary><div class="formula" style="margin-top:6px">${esc(e.raw)}</div></details>`:"";
+  return `<div class="card sys ${k}">
+    <div class="sysname"><span class="dot" style="background:${s.color}"></span>${s.name}</div>
+    <div>${verdictHTML(e.v,e.rew)}</div>
+    <div class="tiny muted">${s.how}</div>
+    <div class="formula">${fmtFormula(e.pred)}</div>
+    ${parseDSL(e.pred)?renderTree(e.pred,{gold:goldAtoms}):""}
+    ${ceHTML(e, s.short)}
+    ${extra}${raw}
+  </div>`;
+}
+RENDER.compare = (el, r) => {
+  const other=[["fewshot_05b","Few-shot 0.5B"],["fewshot_llama","Few-shot Llama-1B"],["lora_05b","LoRA 0.5B"],["lora_llama","LoRA Llama-1B"],["lora_cd_llama","LoRA+grammar Llama"]];
+  el.innerHTML = `
+  <div class="eyebrow">Chapter 2</div><h2>Four parsers, one sentence</h2>
+  <p class="lede">The same sentence through the rule parser and my three LLM systems on Qwen2.5-Coder-1.5B. Each verdict is a SymPy equivalence proof against the gold formula.
+  When a system is wrong, we show a concrete student it would misjudge. Leaves with a <span style="outline:2px dashed var(--bad);outline-offset:1px;border-radius:4px;padding:0 3px">dashed red outline</span> are not in the gold formula.</p>
+  ${sentHeader(r,"tokens")}
+  <div class="card sys gold" style="margin-top:16px"><div class="row"><div class="sysname"><span class="dot" style="background:var(--gold)"></span>Gold label</div><span class="sp"></span>
+    <span class="tiny muted">${r.amb?"Flagged ambiguous by the annotator. ":""}Hybrid router would use <b>${r.hyb.pick==="lora"?"LoRA":"rules"}</b> here (${r.hyb.ok?"correct":"wrong"}).</span></div>
+    <div class="grid g2" style="align-items:start"><div class="formula">${fmtFormula(r.gold)}</div><div>${renderTree(r.gold)}</div></div></div>
+  <div class="grid g4" style="margin-top:16px;align-items:start">${MAIN4.map(k=>sysCard(r,k)).join("")}</div>
+  <div class="card" style="margin-top:16px"><h3>Other models on this sentence (N = 259, seed 0)</h3>
+    <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:8px">${other.map(([k,n])=>{const e=r.sys[k]; return e?`<div class="how"><div class="row"><b>${n}</b><span class="sp"></span><i class="${e.v}" style="width:14px;height:14px;border-radius:50%;display:inline-block"></i></div><div class="formula" style="margin-top:5px;font-size:11px">${fmtFormula(e.pred)}</div></div>`:"";}).join("")}</div></div>
+  <div id="promptBox"></div>`;
+  el.querySelectorAll("[data-ce]").forEach(b=>b.onclick=()=>{ const k=MAIN4.find(x=>SYS[x].short===b.dataset.ce); S.t=JSON.parse(JSON.stringify(r.sys[k].ce.t)); S.ch=3; location.hash=`check/${r.id}`; render(); window.scrollTo({top:0}); });
+  const pb=$("[data-prompt]",el); if(pb) pb.onclick=()=>{
+    const shots=r.shots.map(([id])=>id);
+    $("#promptBox",el).innerHTML=`<div class="card" style="margin-top:16px"><h3>The exact few-shot prompt for ${r.id} (chat messages)</h3>
+      <div class="formula" style="white-space:pre-wrap;max-height:520px;overflow:auto"><b>[system]</b>\n${esc(DATA.spec)}\n${shots.map(id=>`<b>[user]</b> Prerequisite: ${esc(TRAIN[id].text)}\n<b>[assistant]</b> ${esc(TRAIN[id].gold)}`).join("\n")}\n<b>[user]</b> Prerequisite: ${esc(r.text)}\n<b>[assistant]</b> <span style="background:#ffe9c7">${esc(r.sys.fewshot.pred||"")}</span></div>
+      <p class="small muted">For comparison, the LoRA prompt is two lines: <code>[system] ${esc(DATA.lora_instr)}</code> and <code>[user] Prerequisite: …</code>. The adapter learned the format, so no spec or examples are needed.</p></div>`;
+    $("#promptBox",el).scrollIntoView({behavior:"smooth"});
+  };
+};
+
+/* ======================================================================
+   Chapter 3: can I take it? (transcript checker)
+   ====================================================================== */
+function checkerAtoms(r){
+  const courses=new Map(), wilds=new Map(), flags=new Set();
+  for(const f of [r.gold, ...MAIN4.map(k=>r.sys[k].pred)]){
+    const n=parseDSL(f); if(!n) continue;
+    for(const l of leaves(n)){
+      if(l.op==="COURSE"){ const c=courses.get(l.code)||{conc:false}; c.conc=c.conc||l.concurrent; courses.set(l.code,c); }
+      else if(l.op==="WILD") wilds.set(atomKey(l), l);
+      else flags.add(`${l.op}:${l.label}`);
+    }
+  }
+  return {courses, wilds, flags};
+}
+RENDER.check = (el, r) => {
+  if(!S.t) S.t={courses:{},in_progress:[],flags:[]};
+  const t=S.t; const A=checkerAtoms(r);
+  const segFor=code=>{
+    const cur = t.in_progress.includes(code) ? "now" : (t.courses[code]||"—");
+    const opts=["—","F","D","C-","C","B","A","now"];
+    const val = cur==="now"?"now":(cur==="—"?"—":(["F","D","C-","C","B","A"].includes(cur)?cur:cur));
+    return `<div class="seg" data-code="${code}">${opts.map(o=>`<button data-v="${o}" class="${o===val?"on":""} ${o==="F"?"f":""} ${o==="now"?"ip":""}" title="${o==="now"?"taking it this term":o==="—"?"not taken":"completed with "+o}">${o==="now"?"taking":o}</button>`).join("")}</div>`;
+  };
+  const results = [["gold","Gold label","var(--gold)",r.gold], ...MAIN4.map(k=>[k,SYS[k].name,SYS[k].color,r.sys[k].pred])];
+  const gv = evaluate(parseDSL(r.gold), t);
+  el.innerHTML = `
+  <div class="eyebrow">Chapter 3</div><h2>Can I take it? The formula as a working eligibility check</h2>
+  <p class="lede">This is why the formula matters: once parsed, the requirement can be checked automatically. Build a transcript and watch each system's formula decide.
+  A wrong parse is not an abstract error; it is a student told the wrong thing.</p>
+  ${sentHeader(r,"plain",true)}
+  <div class="grid" style="grid-template-columns:1fr 1.25fr;margin-top:16px;align-items:start">
+    <div class="card">
+      <div class="row"><h3 style="margin:0">Transcript</h3><span class="sp"></span><button class="btn" id="clr">Clear</button><button class="btn" id="allA">All A</button></div>
+      <div class="row" style="margin:10px 0 4px;gap:6px">${MAIN4.filter(k=>r.sys[k].ce).map(k=>`<button class="btn" data-load="${k}" style="font-size:12.5px;border-color:${SYS[k].color}">Student that breaks ${SYS[k].short}</button>`).join("")||'<span class="small muted">Every system is equivalent to gold here, so no transcript can separate them.</span>'}</div>
+      <div style="margin-top:8px">
+      ${[...A.courses.keys()].sort().map(c=>`<div class="trow"><div><b>${c}</b><div class="tt">${esc(TITLES[c]||"")}</div></div><div></div>${segFor(c)}</div>`).join("")}
+      ${[...A.wilds.values()].map(w=>{ const code=`${w.dept}${w.min_level}`; const on=t.courses[code]; return `<div class="trow"><div><b>${w.dept} ${w.min_level}+</b><div class="tt">any course in the range</div></div><div></div><button class="toggle ${on?"on":""}" data-wild="${code}">${on?"completed "+code+" (B)":"completed one?"}</button></div>`; }).join("")}
+      </div>
+      ${A.flags.size?`<div style="margin-top:10px"><div class="tiny muted" style="font-weight:700;margin-bottom:6px">Other conditions</div><div class="row" style="gap:6px">${[...A.flags].map(f=>`<button class="toggle ${t.flags.includes(f)?"on":""}" data-flag="${f}">${esc(FLAGNAME[f]||f)}</button>`).join("")}</div></div>`:""}
+    </div>
+    <div class="card">
+      <h3>Verdicts</h3>
+      <div class="grid" style="gap:8px">${results.map(([k,name,color,f])=>{
+        const n=parseDSL(f); if(!n) return `<div class="bigv x"><div class="ic">⚠</div><div><div class="lab">${name}</div><div class="tiny muted">invalid formula, cannot be checked</div></div><span class="tag w">no answer</span></div>`;
+        const v=evaluate(n,t); const right = v===gv;
+        return `<div class="bigv ${v?"y":"n"} ${k!=="gold"&&!right?"wrong":""}"><div class="ic">${v?"✓":"✗"}</div><div><div class="lab" style="color:${color}">${name}</div><div class="small">${v?"Eligible to register":"Not eligible yet"}</div></div>${k==="gold"?'<span class="tag r" style="background:#d6f2f0;color:var(--gold)">reference</span>':`<span class="tag ${right?"r":"w"}">${right?"matches gold":"WRONG for this student"}</span>`}</div>`;
+      }).join("")}</div>
+      <hr class="s">
+      <h3>Gold formula, evaluated</h3>
+      ${renderTree(r.gold,{t})}
+      <details style="margin-top:10px"><summary>Each system's tree, evaluated</summary>${MAIN4.map(k=>`<div style="margin-top:10px"><div class="small" style="font-weight:800;color:${SYS[k].color}">${SYS[k].name}</div>${parseDSL(r.sys[k].pred)?renderTree(r.sys[k].pred,{t}):'<span class="small muted">invalid</span>'}</div>`).join("")}</details>
+    </div>
+  </div>`;
+  el.querySelectorAll(".seg").forEach(sg=>sg.onclick=e=>{ const b=e.target.closest("button"); if(!b) return; const c=sg.dataset.code, v=b.dataset.v;
+    delete t.courses[c]; t.in_progress=t.in_progress.filter(x=>x!==c);
+    if(v==="now") t.in_progress.push(c); else if(v!=="—") t.courses[c]=v; render(); });
+  el.querySelectorAll("[data-flag]").forEach(b=>b.onclick=()=>{ const f=b.dataset.flag; t.flags=t.flags.includes(f)?t.flags.filter(x=>x!==f):[...t.flags,f]; render(); });
+  el.querySelectorAll("[data-wild]").forEach(b=>b.onclick=()=>{ const c=b.dataset.wild; if(t.courses[c]) delete t.courses[c]; else t.courses[c]="B"; render(); });
+  el.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{ S.t=JSON.parse(JSON.stringify(r.sys[b.dataset.load].ce.t)); render(); });
+  $("#clr",el).onclick=()=>{ S.t=null; render(); };
+  $("#allA",el).onclick=()=>{ S.t={courses:Object.fromEntries([...A.courses.keys()].map(c=>[c,"A"])),in_progress:[],flags:[...A.flags]}; render(); };
+};
+
+/* ======================================================================
+   Chapter 4: constrained decoding
+   ====================================================================== */
+// Prefix checker for the grammar in src/prereq/prereq.lark. Returns
+// {state:"complete"|"prefix"|"reject", at:index of first bad char}.
+function grammarCheck(s){
+  let i=0; const INC={inc:1};
+  const lit=w=>{ for(let k=0;k<w.length;k++){ if(i+k>=s.length) throw INC; if(s[i+k]!==w[k]) throw {at:i+k}; } i+=w.length; };
+  const re=(rx, min, max)=>{ // char class repetition
+    let n=0; while(i<s.length && n<max && rx.test(s[i])){ i++; n++; }
+    if(n<min){ if(i>=s.length) throw INC; throw {at:i}; }
+    return n;
+  };
+  const peekIs=w=>s.startsWith(w,i), atEnd=()=>i>=s.length;
+  const oneOf=(opts)=>{ // longest literal from opts matching; allow prefix at end
+    const full=opts.filter(o=>s.startsWith(o,i)).sort((a,b)=>b.length-a.length);
+    if(full.length){ i+=full[0].length; return full[0]; }
+    const rest=s.slice(i); if(opts.some(o=>o.startsWith(rest))) { i=s.length; throw INC; }
+    throw {at:i};
+  };
+  const node=()=>{
+    const kw=oneOf(["COURSE(","AND(","OR(","NOF(","WILD(","PERMISSION(","STANDING(","OTHER("]);
+    if(kw==="COURSE("){
+      re(/[A-Z]/,4,4); re(/[0-9]/,3,3); if(!atEnd() && /[A-Z]/.test(s[i])) i++;
+      if(atEnd()) throw INC;
+      if(s[i]===","){ i++; if(atEnd()) throw INC;
+        if(s[i]==="C" && (s.startsWith("CONC",i) || "CONC".startsWith(s.slice(i)))){ // CONC or grade C/C-/C+
+          if(s.startsWith("CONC",i)){ i+=4; lit(")"); return; }
+          if(i+1>=s.length) throw INC; // just "C": could be grade C or CONC
+        }
+        oneOf(["A+","A-","A","B+","B-","B","C+","C-","C","D+","D-","D"]);
+        if(atEnd()) throw INC;
+        if(s[i]===","){ i++; lit("CONC"); }
+      }
+      lit(")"); return;
+    }
+    if(kw==="AND("||kw==="OR("){ node(); let n=1; while(true){ if(atEnd()) throw INC; if(s[i]===")"){ if(n<2) throw {at:i}; i++; return; } lit(", "); node(); n++; } }
+    if(kw==="NOF("){ if(atEnd()) throw INC; if(!/[1-9]/.test(s[i])) throw {at:i}; i++; re(/[0-9]/,0,2); lit(", "); node(); while(true){ if(atEnd()) throw INC; if(s[i]===")"){ i++; return; } lit(", "); node(); } }
+    if(kw==="WILD("){ re(/[A-Z]/,4,4); lit(","); re(/[1-9]/,1,1); re(/[0-9]/,2,2); lit(","); re(/[1-9]/,1,1); re(/[0-9]/,2,2); lit(")"); return; }
+    if(kw==="PERMISSION("){ oneOf(["DEPT","INSTR"]); lit(")"); return; }
+    if(kw==="STANDING("){ oneOf(["FRESH","SOPH","JUNIOR","SENIOR","GRAD"]); lit(")"); return; }
+    if(kw==="OTHER("){ oneOf(["PROGRAM","EXAM","MISC"]); lit(")"); return; }
+  };
+  try{ node(); if(i<s.length) return {state:"reject", at:i}; return {state:"complete"}; }
+  catch(e){ if(e===INC) return {state:"prefix"}; if(e && e.at!==undefined) return {state:"reject", at:e.at}; throw e; }
+}
+const VOCAB = ["COURSE(","AND(","OR(","NOF(","WILD(","PERMISSION(","STANDING(","OTHER(",", ",",",")","CONC","A+","A","B","C-","C","D","DEPT","INSTR","JUNIOR","SENIOR","PROGRAM","EXAM","MISC","2","‹course code›","‹dept›","‹level›"];
+function allowedNext(prefix){
+  const ok=[];
+  for(const v of VOCAB){
+    let test=v;
+    if(v==="‹course code›") test="CMSC330"; else if(v==="‹dept›") test="MATH"; else if(v==="‹level›") test="400";
+    if(v==="‹dept›"){ if(!/WILD\($/.test(prefix)) continue; }
+    if(v==="‹course code›"){ if(!/COURSE\($/.test(prefix)) continue; }
+    if(v==="‹level›"){ if(!/WILD\([A-Z]{4},$|WILD\([A-Z]{4},\d{3},$/.test(prefix)) continue; }
+    const st=grammarCheck(prefix+test).state;
+    if(st!=="reject") ok.push(v);
+  }
+  if(grammarCheck(prefix).state==="complete") ok.push("‹end›");
+  return ok;
+}
+function decodePieces(s){ // split a formula into grammar-level pieces for the replay
+  return s.match(/COURSE\(|AND\(|OR\(|NOF\(|WILD\(|PERMISSION\(|STANDING\(|OTHER\(|[A-Z]{4}\d{3}[A-Z]?|, |,|\)|CONC|[ABCD][+-]?(?=[,)])|DEPT|INSTR|FRESH|SOPH|JUNIOR|SENIOR|GRAD|PROGRAM|EXAM|MISC|[A-Z]{4}|\d+|./g)||[];
+}
+function pieceClass(p){ if(/^[A-Z]{4}\d{3}[A-Z]?$/.test(p)) return "‹course code›"; if(/^[A-Z]{4}$/.test(p)&&!["DEPT","CONC","SOPH","GRAD","MISC","EXAM"].includes(p)) return "‹dept›"; if(/^\d{3}$/.test(p)) return "‹level›"; return p; }
+function stopDecode(){ if(S.dec.timer){ clearInterval(S.dec.timer); S.dec.timer=null; } }
+function firstReject(s){ // first char index where a free output leaves the grammar
+  if(typeof s!=="string") return null;
+  for(let k=1;k<=s.length;k++){ const st=grammarCheck(s.slice(0,k)); if(st.state==="reject") return st.at; }
+  return grammarCheck(s).state==="complete"?null:s.length;
+}
+RENDER.grammar = (el, r) => {
+  const out=r.sys.lora_cd.pred||""; const pcs=decodePieces(out); const N=pcs.length;
+  const i=Math.min(S.dec.i,N);
+  const prefix=pcs.slice(0,i).join("");
+  const allowed=allowedNext(prefix);
+  const nextP = i<N ? pieceClass(pcs[i]) : "‹end›";
+  const free=r.sys.lora; const freeRaw = free.raw||free.pred||""; const rej=firstReject(free.pred);
+  const invalidRows=ROWS.filter(x=>x.sys.lora.v==="invalid");
+  const fewInv=ROWS.filter(x=>x.sys.fewshot.v==="invalid");
+  const test=ROWS.filter(x=>x.split==="test");
+  const valid=k=>test.filter(x=>x.sys[k].v!=="invalid"&&x.sys[k].v!=="missing").length/test.length;
+  el.innerHTML = `
+  <div class="eyebrow">Chapter 4</div><h2>Constrained decoding: making invalid output impossible</h2>
+  <p class="lede">A language model writes one token at a time, choosing from ~150,000 options. Normally nothing stops it from writing <code>COURSE(ECON305,INTERMEDIATE)</code>.
+  With grammar-constrained decoding, a parser for <code>prereq.lark</code> runs alongside generation and, at every step, masks out every token that could not continue a valid formula.
+  The model still chooses; it just can only choose among legal continuations.</p>
+  ${sentHeader(r,"plain",true)}
+  <div class="grid g2" style="margin-top:16px;align-items:start">
+    <div class="card">
+      <div class="row"><h3 style="margin:0">Replay: LoRA + grammar writing the answer</h3><span class="sp"></span>
+        <button class="btn" id="d0">⏮</button><button class="btn" id="dm">‹</button><button class="btn pri" id="dp">${S.dec.timer?"⏸ Pause":"▶ Play"}</button><button class="btn" id="dn">›</button><button class="btn" id="dE">⏭</button></div>
+      <div class="dec" style="margin-top:10px">${pcs.slice(0,i).map((p,k)=>`<span class="p ${k===i-1?"new":""}">${esc(p)}</span>`).join("")}<span class="cur"></span></div>
+      <div class="small" style="margin-top:10px"><b>Step ${i} of ${N}.</b> ${i<N?`The grammar allows these next pieces; the model picked <code>${esc(pcs[i])}</code>:`:"Formula complete: the only legal move left is to stop."}</div>
+      <div class="allowed">${allowed.map(a=>`<span class="${a===nextP?"pick":""}">${esc(a)}</span>`).join("")}</div>
+      <p class="tiny muted" style="margin-top:10px">Shown at the level of grammar symbols. The real mask (llguidance) works on the model's sub-word tokens, but the rule is the same: a token survives only if some valid formula starts with the text so far plus that token.</p>
+      <hr class="s">
+      <h3>The same adapter, decoding freely</h3>
+      <div class="formula">${fmtFormula(free.pred, rej)}</div>
+      <div style="margin-top:8px">${free.v==="invalid"
+        ? `<div class="how" style="background:var(--badbg);border-color:#f1c4c4"><b style="color:var(--bad)">Invalid.</b> At character ${rej} free decoding left the grammar (highlighted). Under the grammar that token was masked out, and the model had to choose from: <div class="allowed">${allowedNext(free.pred.slice(0,rej)).map(a=>`<span>${esc(a)}</span>`).join("")}</div></div>`
+        : `<div class="how">${verdictHTML(free.v,free.rew)} &nbsp;Free output was already a legal formula${free.pred===out?", identical to the constrained one.":", but a different one: masking changes the probabilities the model renormalizes over, so greedy search can take another path."}</div>`}</div>
+    </div>
+    <div class="card">
+      <h3>Try to break the grammar</h3>
+      <p class="small" style="margin-top:0">Type a formula. The box shows what a constrained decoder would allow at each point: green = complete formula, yellow = valid so far, red = the decoder could never produce this.</p>
+      <input class="gbox" id="gin" spellcheck="false" value="OR(COURSE(ECON305,INTERMEDIATE), PERMISSION(DEPT))">
+      <div id="gout" style="margin-top:8px"></div>
+      <hr class="s">
+      <h3>Validity on test (200 sentences)</h3>
+      ${[["Few-shot 1.5B",valid("fewshot"),"var(--fewshot)"],["LoRA 1.5B (free, seed 0)",valid("lora"),"var(--lora)"],["LoRA + grammar 1.5B (seed 0)",valid("lora_cd"),"var(--lora_cd)"],["LoRA Llama-1B (free)",valid("lora_llama"),"#64748b"],["LoRA + grammar Llama-1B",valid("lora_cd_llama"),"#9333ea"]].map(([n,v,c])=>`<div class="row" style="margin:5px 0"><div style="width:190px" class="small"><b>${n}</b></div><div class="bar sp"><i style="width:${v*100}%;background:${c}"></i><span>${pct(v)}%</span></div></div>`).join("")}
+      <div class="note" style="margin-top:12px"><b>Valid is not the same as right.</b> The grammar fixes syntax, not meaning: mean equivalence is 82.2% free vs 81.5% constrained for the 1.5B model. For Llama-1B it drops from 74.0% to 36.0% (Chapter 5).</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Every sentence where free LoRA wrote an invalid formula (${invalidRows.length} of 280 dev + test)</h3>
+    <p class="small muted" style="margin-top:0">Invented grades (<code>INTERMEDIATE</code>, <code>PRINC</code>, <code>PREV</code>), invented labels (<code>PERMISSION(PROGRAM)</code>, <code>OTHER(COURSE)</code>), course codes with a level in place of a grade (<code>COURSE(MATH115,999)</code>). Click one to replay it.</p>
+    <div class="grid g3">${invalidRows.map(x=>`<div class="how err" data-jump="${x.id}" data-ch="4"><div class="row"><b>${x.id}</b><span class="sp"></span>grammar run: ${verdictHTML(x.sys.lora_cd.v)}</div><div class="formula" style="margin-top:5px;font-size:11px">${fmtFormula(x.sys.lora.pred, firstReject(x.sys.lora.pred))}</div></div>`).join("")}</div>
+    <p class="small muted">Few-shot writes ${fewInv.length} invalid formulas on the same 280 sentences; LoRA alone already learns most of the format, and the grammar closes the rest.</p>
+  </div>
+  <details class="card" style="margin-top:16px"><summary>The grammar itself (src/prereq/prereq.lark)</summary><pre class="formula" style="white-space:pre-wrap;margin-top:10px">${esc(DATA.grammar)}</pre></details>`;
+  const go=k=>{ S.dec.i=Math.max(0,Math.min(N,k)); render(); };
+  $("#d0",el).onclick=()=>{stopDecode();go(0);}; $("#dE",el).onclick=()=>{stopDecode();go(N);};
+  $("#dm",el).onclick=()=>{stopDecode();go(S.dec.i-1);}; $("#dn",el).onclick=()=>{stopDecode();go(S.dec.i+1);};
+  $("#dp",el).onclick=()=>{ if(S.dec.timer){ stopDecode(); render(); return; } if(S.dec.i>=N) S.dec.i=0;
+    S.dec.timer=setInterval(()=>{ if(S.dec.i>=N){ stopDecode(); render(); return; } S.dec.i++; render(); }, 650); render(); };
+  const gin=$("#gin",el), gout=$("#gout",el);
+  const upd=()=>{ const s=gin.value; const st=grammarCheck(s); gin.className="gbox "+(st.state==="complete"?"ok":st.state==="prefix"?"part":"bad");
+    const good = st.state==="reject" ? s.slice(0,st.at) : s;
+    const al=allowedNext(good);
+    gout.innerHTML = (st.state==="complete"?`<span class="verdict eq">✓ Complete, valid formula</span>`:st.state==="prefix"?`<span class="verdict undecided" style="background:var(--warnbg);color:var(--warn)">… valid so far, keep going</span>`:`<span class="verdict neq">✗ Rejected at character ${st.at}: <code>${esc(s.slice(st.at,st.at+14))}</code></span>`)
+      + `<div class="tiny muted" style="margin-top:8px;font-weight:700">${st.state==="reject"?"At that point the mask only allows:":"Allowed next:"}</div><div class="mask">${VOCAB.concat(["‹end›"]).map(v=>`<span class="${al.includes(v)?"a":""}">${esc(v)}</span>`).join("")}</div>`;
+  };
+  gin.oninput=upd; upd();
+};
+
+/* ======================================================================
+   Chapter 5: results
+   ====================================================================== */
+function curveRow(sys, model, n){ return DATA.curve.find(c=>c.system===sys&&c.model===model&&+c.n_train===n); }
+RENDER.results = (el) => {
+  const M="qwen2.5-coder-1.5b", Ns=[50,100,200,259];
+  const series=[["fewshot","Few-shot","#c2410c"],["lora","LoRA","#1d4ed8"],["lora_cd","LoRA + grammar","#7c3aed"]];
+  const W=760,H=380,L=56,R=20,T=20,B=48;
+  const x=n=>L+34+(n-50)/(259-50)*(W-L-R-90), y=v=>T+(1-(v-.3)/(.7))*(H-T-B);
+  let svg=`<svg viewBox="0 0 ${W} ${H}" class="chart">`;
+  for(let v=.3;v<=1.0001;v+=.1){ svg+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e7e5dc"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#6b7385">${Math.round(v*100)}%</text>`; }
+  Ns.forEach(n=>svg+=`<text x="${x(n)}" y="${H-B+20}" text-anchor="middle" font-size="12" fill="#6b7385">N=${n}</text>`);
+  svg+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" font-size="12.5" fill="#3b4457" font-weight="600">training sentences (few-shot: size of the example pool)</text>`;
+  const rules=+curveRow("regex","rules_v1",0).equiv;
+  svg+=`<line x1="${L}" x2="${W-R}" y1="${y(rules)}" y2="${y(rules)}" stroke="#475569" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${L+6}" y="${y(rules)+16}" font-size="12.5" font-weight="700" fill="#475569">rule parser ${pct(rules)}%</text>`;
+  svg+=`<line x1="${L}" x2="${W-R}" y1="${y(.89)}" y2="${y(.89)}" stroke="#15803d" stroke-width="1.5" stroke-dasharray="2 4"/><text x="${L+6}" y="${y(.89)-7}" font-size="12" font-weight="700" fill="#15803d">rules + LoRA hybrid 89.0%</text>`;
+  for(const [k,name,c] of series){
+    const pts=Ns.map(n=>{const rr=curveRow(k,M,n); return [n,+rr.equiv,+(rr.equiv_sd||0)];});
+    pts.forEach(([n,v,sd])=>{ if(sd) svg+=`<rect x="${x(n)-14}" y="${y(v+sd)}" width="28" height="${y(v-sd)-y(v+sd)}" fill="${c}" opacity=".12" rx="4"/>`; });
+    svg+=`<polyline fill="none" stroke="${c}" stroke-width="3" points="${pts.map(([n,v])=>`${x(n)},${y(v)}`).join(" ")}"/>`;
+    pts.forEach(([n,v])=>svg+=`<circle cx="${x(n)}" cy="${y(v)}" r="5.5" fill="#fff" stroke="${c}" stroke-width="3"><title>${name} N=${n}: ${pct(v)}%</title></circle><text x="${x(n)+(k==="lora_cd"?8:-8)}" y="${y(v)+(k==="lora_cd"?17:-10)}" text-anchor="${k==="lora_cd"?"start":"end"}" font-size="11.5" font-weight="700" fill="${c}">${pct(v)}</text>`);
+  }
+  svg+=`</svg>`;
+  const models=[["qwen2.5-coder-1.5b","Qwen2.5-Coder 1.5B"],["qwen2.5-0.5b","Qwen2.5 0.5B"],["llama-3.2-1b","Llama-3.2 1B"]];
+  const bars = models.map(([m,mn])=>`<div style="margin-bottom:14px"><div class="small" style="font-weight:800;margin-bottom:5px">${mn}</div>
+     ${series.map(([k,name,c])=>{ const rr=curveRow(k,m,259); const v=+rr.equiv; const anom=(k==="lora_cd"&&m==="llama-3.2-1b");
+       return `<div class="row" style="margin:3px 0;gap:8px"><div style="width:120px" class="tiny"><b>${name}</b></div><div class="bar sp" style="height:22px"><i style="width:${v*100}%;background:${c}${anom?";background:repeating-linear-gradient(45deg,#9333ea,#9333ea 6px,#c084fc 6px,#c084fc 12px)":""}"></i><span style="top:1px">${pct(v)}%${+rr.n_seeds>1?" (3-seed mean)":""}</span></div></div>`; }).join("")}</div>`).join("");
+  el.innerHTML = `
+  <div class="eyebrow">Chapter 5</div><h2>Results: what training data buys, and where models differ</h2>
+  <p class="lede">All numbers are logical equivalence on the 200 test sentences. The 1.5B curves are means of three seeds (shaded band = ± one SD); single runs elsewhere.</p>
+  <div class="grid" style="grid-template-columns:1.35fr 1fr;align-items:start">
+    <div class="card"><h3>Learning curve, Qwen2.5-Coder-1.5B</h3>
+      <div class="legendc">${series.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}<span><i style="background:#475569"></i>Rules (no training)</span></div>${svg}
+      <div class="grid g3 small" style="margin-top:8px">
+        <div><b>Fine-tuning wins by a lot.</b> At N=259, LoRA 82.2% vs few-shot 56.0%: the same examples are worth far more as gradient updates than as prompt context.</div>
+        <div><b>Still climbing at N=259.</b> 51.3 → 63.7 → 77.0 → 82.2. The curve stops because the train split ends, not because it flattens; more labels might close the gap to rules.</div>
+        <div><b>Grammar ≈ free on 1.5B.</b> LoRA + grammar tracks LoRA within a point at every N, with 100% valid output.</div>
+      </div></div>
+    <div class="card"><h3>Three model families at N = 259</h3>${bars}
+      <div class="note"><b>The Llama + grammar anomaly.</b> Same Llama adapter: 74.0% free, 36.0% under the grammar. Every constrained output parses, but 31 sentences that never mention concurrent enrollment get a <code>CONC</code> flag (114 CONC flags vs 52 in gold; free decoding writes 43). Qwen models move by under 3 points. Likely an interaction between the grammar and Llama's tokenizer; reported as measured in Section 9.</div>
+      <button class="btn" style="margin-top:10px" id="llamaEx">Show a Llama + grammar example →</button></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Training cost</h3>
+    <div class="grid g4">
+      <div class="kpi"><div class="v">5.9 min</div><div class="l">one 1.5B adapter at N=259 on a T4 (165 steps)</div></div>
+      <div class="kpi"><div class="v">51 min</div><div class="l">all 14 adapters</div></div>
+      <div class="kpi"><div class="v">~3×</div><div class="l">grammar decoding vs free (≈6 vs 2 min for 200 sentences)</div></div>
+      <div class="kpi"><div class="v">3.8 h</div><div class="l">whole matrix on free T4s, dev + test, Colab + Kaggle</div></div>
+    </div></div>`;
+  $("#llamaEx",el).onclick=()=>{ const x=ROWS.find(rr=>rr.split==="test"&&rr.sys.lora_llama.v==="eq"&&rr.sys.lora_cd_llama.v==="neq"&&/CONC/.test(rr.sys.lora_cd_llama.pred)&&!/CONC/.test(rr.gold)&&rr.text.length<120); if(x) setSentence(x.id,2); };
+};
+
+/* ======================================================================
+   Chapter 6: hybrid router
+   ====================================================================== */
+RENDER.hybrid = (el) => {
+  const rows=ROWS.filter(x=>x.split===S.hybSplit); const n=rows.length;
+  const ok=(x,k)=>x.sys[k].v==="eq";
+  const cells={bb:rows.filter(x=>ok(x,"rules")&&ok(x,"lora")), ro:rows.filter(x=>ok(x,"rules")&&!ok(x,"lora")), lo:rows.filter(x=>!ok(x,"rules")&&ok(x,"lora")), nn:rows.filter(x=>!ok(x,"rules")&&!ok(x,"lora"))};
+  const hyb=rows.filter(x=>x.hyb.ok).length/n, rules=rows.filter(x=>ok(x,"rules")).length/n, lora=rows.filter(x=>ok(x,"lora")).length/n;
+  const oracle=rows.filter(x=>ok(x,"rules")||ok(x,"lora")).length/n;
+  const toLora=rows.filter(x=>x.hyb.pick==="lora").length/n;
+  const agree=rows.filter(x=>x.hyb.rl), agreeOk=agree.filter(x=>ok(x,"rules")).length;
+  const gained=rows.filter(x=>x.hyb.ok&&!ok(x,"rules")), lost=rows.filter(x=>!x.hyb.ok&&ok(x,"rules"));
+  const sel=S.hybCell?cells[S.hybCell]:null;
+  const C=(k,lab,bg,fg)=>`<div class="c ${S.hybCell===k?"sel":""}" data-cell="${k}" style="background:${bg};color:${fg}">${cells[k].length}<small>${lab}</small></div>`;
+  el.innerHTML = `
+  <div class="eyebrow">Chapter 6 · exploratory, not in the report tables</div><h2>Rules and LoRA fail on different sentences. So combine them.</h2>
+  <p class="lede">The rule parser is precise on the patterns it knows; LoRA handles wording it has never seen. Their errors barely overlap.
+  A router that uses only gold-free signals, picked on dev before looking at test, gets the best of both.</p>
+  <div class="row" style="margin-bottom:12px"><span class="small muted">Split:</span><div class="seg">${["dev","test"].map(s=>`<button data-split="${s}" class="${S.hybSplit===s?"on":""}">${s} (${ROWS.filter(x=>x.split===s).length})</button>`).join("")}</div><span class="tiny muted">LoRA = Qwen2.5-Coder-1.5B, N=259, seed 0 for the matrix; the router uses all three seeds.</span></div>
+  <div class="grid" style="grid-template-columns:1fr 1.2fr;align-items:start">
+    <div class="card"><h3>Who gets which sentence right (click a cell)</h3>
+      <div class="mx"><div class="h"></div><div class="h">LoRA right</div><div class="h">LoRA wrong</div>
+        <div class="h" style="display:grid;place-items:center">Rules right</div>${C("bb","both right","#e7f6ec","#15803d")}${C("ro","only rules","#e2e8f0","#334155")}
+        <div class="h" style="display:grid;place-items:center">Rules wrong</div>${C("lo","only LoRA","#dbe7ff","#1d4ed8")}${C("nn","both wrong","#fdecec","#b91c1c")}</div>
+      <p class="small" style="margin-bottom:0">Oracle ceiling (always pick whichever is right, seed 0): <b>${pct(oracle)}%</b>. Mean over the three seeds: 93.7% on test.</p>
+      ${sel?`<hr class="s"><div class="idl">${sel.map(x=>`<button data-jump="${x.id}" data-ch="2" title="${esc(x.text)}">${x.id}</button>`).join("")}</div>`:""}
+    </div>
+    <div class="card"><h3>The router</h3>
+      <div class="flow" style="margin:10px 0 16px">
+        <div class="fbox">Sentence</div><div class="arrow">→</div>
+        <div class="fbox">LoRA × 3 seeds<small>do all three agree?</small></div><div class="arrow">→</div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div class="fbox" style="border-color:var(--lora)">yes → use LoRA<small>${pct(toLora)}% of sentences</small></div><div class="fbox" style="border-color:var(--rules)">no → use rules<small>${pct(1-toLora)}%</small></div></div>
+      </div>
+      ${[["Rules alone",rules,"var(--rules)"],["LoRA alone (seed 0)",lora,"var(--lora)"],["Hybrid router",hyb,"var(--ok)"],["Oracle (seed 0)",oracle,"#94a3b8"]].map(([nm,v,c])=>`<div class="row" style="margin:5px 0"><div style="width:160px" class="small"><b>${nm}</b></div><div class="bar sp"><i style="width:${v*100}%;background:${c}"></i><span>${pct(v)}%</span></div></div>`).join("")}
+      <p class="small">${S.hybSplit==="test"?"Versus rules on test: <b>+11 sentences gained, −3 lost</b> (exact McNemar p = 0.057; with LoRA + grammar seeds 89.5%, p = 0.022).":"Router chosen on dev: 88.7% mean over seeds."}</p>
+      <div class="grid g2 small"><div><b style="color:var(--ok)">Gained (${gained.length})</b><div class="idl" style="margin-top:4px">${gained.map(x=>`<button data-jump="${x.id}" data-ch="2">${x.id}</button>`).join("")}</div></div>
+      <div><b style="color:var(--bad)">Lost (${lost.length})</b><div class="idl" style="margin-top:4px">${lost.map(x=>`<button data-jump="${x.id}" data-ch="2">${x.id}</button>`).join("")}</div></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="grid g3">
+    <div class="kpi"><div class="v" style="color:var(--ok)">${pct(agree.length/n)}%</div><div class="l">of ${S.hybSplit} sentences where rules and LoRA give equivalent formulas</div></div>
+    <div class="kpi"><div class="v" style="color:var(--ok)">${pct(agreeOk/Math.max(1,agree.length))}%</div><div class="l">accuracy on exactly those sentences (${agreeOk} of ${agree.length})</div></div>
+    <div><b>A practical workflow.</b> <span class="small">When two very different parsers agree, accept automatically. Send the other quarter to a human. That is where nearly all errors of both systems live.</span>
+    <div class="tiny muted" style="margin-top:6px">Caveat: some gold labels were drafted with the rule output in view, which can flatter rules and their agreement with LoRA. Test is 200 sentences.</div></div>
+  </div></div>`;
+  el.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>{S.hybSplit=b.dataset.split; S.hybCell=null; render();});
+  el.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{S.hybCell=S.hybCell===b.dataset.cell?null:b.dataset.cell; render();});
+};
+
+/* ======================================================================
+   Chapter 7: error gallery
+   ====================================================================== */
+const GALLERY = [
+  {id:"S0117", who:"LLMs", tag:"Scope", title:"“CHEM241 and CHEM242; or CHEM247”", body:"The semicolon closes the first group, so it reads (241 AND 242) OR 247. Every LLM run reads OR(241, 242) AND 247: a student with CHEM247 alone gets turned away."},
+  {id:"S0088", who:"LoRA", tag:"Scope", title:"“… ENME272. And ENME202; or MATH206”", body:"Left-to-right folding makes MATH206 an alternative to everything before it. Free LoRA attaches it only to ENME202. LoRA + grammar happens to get it right."},
+  {id:"S0168", who:"LLMs", tag:"Scope", title:"Three-level “; or … . And” chain", body:"Rules reproduce the nested left-to-right fold exactly. All LLM systems flatten it into a conjunction of OR-groups, a different requirement."},
+  {id:"S0109", who:"LoRA", tag:"Hallucination", title:"“Must have completed INST301”", body:"Free LoRA adds CONC (taking it now counts), a pattern it saw often in training on “must have completed or be concurrently enrolled”. Gold: completion only."},
+  {id:"S0080", who:"Rules", tag:"Lexicon gap", title:"“Permission of student’s advisor”", body:"Not in the rule lexicon, so rules emit OTHER(MISC). LoRA generalizes to PERMISSION(INSTR). Few-shot invents PERMISSION(STUDENT), which is invalid."},
+  {id:"S0219", who:"Rules", tag:"Lexicon gap", title:"“Must be accepted into Aerospace Honors Program”", body:"Rules only know “must be in … program”. LoRA maps the new phrasing to OTHER(PROGRAM)."},
+  {id:"S0260", who:"LoRA", tag:"Invalid", title:"“At least one intermediate theory course (…)”", body:"Free LoRA writes COURSE(ECON305,INTERMEDIATE) and turns ECON230 into STAT230. The grammar blocks the invented grade, but the meaning is still wrong."},
+  {id:"S0119", who:"LoRA", tag:"Invalid → fixed", title:"Grammar turns an invalid label into a right answer", body:"Free decoding: PERMISSION(PROGRAM), not a legal label. Under the grammar the model's next-best legal choice is the correct formula."},
+];
+RENDER.errors = (el) => {
+  el.innerHTML = `
+  <div class="eyebrow">Chapter 7</div><h2>Error gallery: what each system gets wrong, and why</h2>
+  <p class="lede">The errors split cleanly by system. Rules fail on <b>wording</b> they were never written for. LLMs fail on <b>structure</b>: the scope of “; or” and “. And”, and attributes they have seen often in training. Click a card to open it in the comparison view.</p>
+  <div class="grid g4">${GALLERY.map(g=>{const x=BY[g.id]; return `<div class="card err" data-jump="${g.id}" data-ch="2">
+    <div class="row" style="margin-bottom:8px"><span class="pill">${g.id}</span><span class="pill" style="background:${g.who==="Rules"?"#e2e8f0":"#dbe7ff"}">${g.who} miss</span><span class="pill">${g.tag}</span></div>
+    <div style="font-weight:800;margin-bottom:6px">${esc(g.title)}</div>
+    <div class="small" style="color:var(--ink2)">${g.body}</div>
+    <div class="row" style="margin-top:10px;gap:4px">${MAIN4.map(k=>`<span class="tiny" style="display:inline-flex;align-items:center;gap:3px;margin-right:6px"><i class="${x.sys[k].v}" style="width:9px;height:9px;border-radius:50%;display:inline-block"></i>${SYS[k].short}</span>`).join("")}</div></div>`;}).join("")}</div>
+  <div class="card" style="margin-top:16px"><h3>Find more</h3><p class="small" style="margin-top:0">Open the sentence picker (<span class="kbd">/</span>) and use the filters: “LLMs wrong, rules right”, “rules wrong, LoRA right”, “everyone wrong”, “free LoRA invalid”.</p>
+  <button class="btn pri" id="openPick">Open the sentence picker</button></div>`;
+  $("#openPick",el).onclick=openPicker;
+};
+
+/* ======================================================================
+   Sentence picker
+   ====================================================================== */
+const FILTERS = {
+  showcase:["Showcase", x=>SHOWCASE.some(s=>s[0]===x.id)],
+  all:["All 280", ()=>true],
+  test:["Test", x=>x.split==="test"],
+  dev:["Dev", x=>x.split==="dev"],
+  disagree:["Systems disagree", x=>new Set(MAIN4.map(k=>x.sys[k].v)).size>1],
+  rulesOnly:["LLMs wrong, rules right", x=>x.sys.rules.v==="eq"&&x.sys.lora.v!=="eq"],
+  loraOnly:["Rules wrong, LoRA right", x=>x.sys.rules.v!=="eq"&&x.sys.lora.v==="eq"],
+  allWrong:["Everyone wrong", x=>MAIN4.every(k=>x.sys[k].v!=="eq")],
+  invalid:["Free LoRA invalid", x=>x.sys.lora.v==="invalid"],
+  hard:["Hard bucket", x=>x.bucket==="hard"],
+};
+let hl=0;
+function openPicker(){ $("#modal").classList.add("on"); $("#q").value=""; drawList(); setTimeout(()=>$("#q").focus(),10); }
+function closePicker(){ $("#modal").classList.remove("on"); }
+function listRows(){
+  const q=$("#q").value.trim().toLowerCase(); const f=FILTERS[S.filter][1];
+  return ROWS.filter(x=>f(x) && (!q || x.id.toLowerCase().includes(q) || x.course.toLowerCase().includes(q) || x.text.toLowerCase().includes(q)));
+}
+function drawList(){
+  $("#filters").innerHTML=Object.entries(FILTERS).map(([k,[n,f]])=>`<button data-f="${k}" class="${S.filter===k?"on":""}">${n} <span style="opacity:.6">${ROWS.filter(f).length}</span></button>`).join("");
+  const L=listRows(); hl=Math.min(hl,Math.max(0,L.length-1));
+  $("#list").innerHTML=L.map((x,i)=>`<div class="li ${i===hl?"hl":""}" data-id="${x.id}"><b class="mono">${x.id}</b><span class="muted">${x.course}</span><span>${esc(x.text.length>110?x.text.slice(0,110)+"…":x.text)}</span><span class="vd">${MAIN4.map(k=>`<i class="${x.sys[k].v}" title="${SYS[k].short}"></i>`).join("")}</span></div>`).join("")||'<div class="muted" style="padding:18px">No sentences match.</div>';
+}
+$("#filters").onclick=e=>{ const b=e.target.closest("[data-f]"); if(b){ S.filter=b.dataset.f; hl=0; drawList(); $("#q").focus(); } };
+$("#list").onclick=e=>{ const d=e.target.closest("[data-id]"); if(d){ closePicker(); setSentence(d.dataset.id); } };
+$("#q").oninput=()=>{ hl=0; drawList(); };
+$("#q").onkeydown=e=>{ const L=listRows();
+  if(e.key==="ArrowDown"){ hl=Math.min(L.length-1,hl+1); drawList(); e.preventDefault(); $("#list .hl")?.scrollIntoView({block:"nearest"}); }
+  else if(e.key==="ArrowUp"){ hl=Math.max(0,hl-1); drawList(); e.preventDefault(); $("#list .hl")?.scrollIntoView({block:"nearest"}); }
+  else if(e.key==="Enter"&&L[hl]){ closePicker(); setSentence(L[hl].id); }
+  else if(e.key==="Escape") closePicker(); };
+$("#modal").onclick=e=>{ if(e.target.id==="modal") closePicker(); };
+$("#pickBtn").onclick=openPicker;
+function stepSentence(d){ const L=ROWS; const i=L.findIndex(x=>x.id===S.id); setSentence(L[(i+d+L.length)%L.length].id); }
+$("#prevS").onclick=()=>stepSentence(-1); $("#nextS").onclick=()=>stepSentence(1);
+document.addEventListener("keydown",e=>{
+  if($("#modal").classList.contains("on")) return;
+  if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA") return;
+  if(e.key==="ArrowRight") setChapter(S.ch+1);
+  else if(e.key==="ArrowLeft") setChapter(S.ch-1);
+  else if(e.key==="/"){ e.preventDefault(); openPicker(); }
+  else if(e.key==="]") stepSentence(1);
+  else if(e.key==="[") stepSentence(-1);
+  else if(/^[0-7]$/.test(e.key)) setChapter(+e.key);
+});
+/* ---------- boot ---------- */
+buildNav();
+(function(){ const m=/^#(\w+)\/(S\d+)/.exec(location.hash); if(m){ const i=CHAPTERS.findIndex(c=>c.id===m[1]); if(i>=0) S.ch=i; if(BY[m[2]]) S.id=m[2]; } })();
+render();
+</script>
+</body>
+</html>

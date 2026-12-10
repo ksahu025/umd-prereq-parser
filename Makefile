@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: smoke test lint fmt check-splits data baseline llm llm-smoke eval demo all
+.PHONY: smoke test lint fmt check-splits data baseline llm llm-smoke eval demo nlp-demo all
 
 # Run this before every pull request.
 smoke: lint test check-splits
@@ -50,6 +50,11 @@ baseline:
 # The demo (Kshitij). Reads saved predictions, loads no model. See docs/demo.md.
 demo:
 	$(PY) -m streamlit run app/demo.py
+
+# The NLP walkthrough (Dhruv): one static page, open app/nlp_demo/index.html in a browser.
+# This rebuilds it from experiments/preds and gold_v1. See docs/nlp_demo.md.
+nlp-demo:
+	$(PY) scripts/build_nlp_demo.py
 
 # Scores every file in experiments/preds/ (runs.csv, curve.csv, by_group.csv), then writes the
 # results tables (table3_main.md, table4_groups.md) and report/figs/learning_curve.{png,svg}.
