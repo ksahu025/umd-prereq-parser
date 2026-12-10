@@ -39,9 +39,17 @@ llm:
 llm-smoke:
 	$(PY) scripts/smoke_test.py
 
-# Each owner wires their target up when their module lands.
-baseline demo:
-	@echo "make $@ is not wired up yet. Its owner adds it when the module lands."
+# Rule parser predictions (Monark): dev and test for rules_v1 and rules_v2. See docs/baseline_notes.md.
+BASELINE = $(PY) -m prereq.baseline.run --data data/interim/sentences_v1.jsonl --splits data/gold/splits.json
+baseline:
+	$(BASELINE) --split dev --version rules_v1
+	$(BASELINE) --split test --version rules_v1
+	$(BASELINE) --split dev --version rules_v2
+	$(BASELINE) --split test --version rules_v2
+
+# The demo (Kshitij). Reads saved predictions, loads no model. See docs/demo.md.
+demo:
+	$(PY) -m streamlit run app/demo.py
 
 # Scores every file in experiments/preds/ (runs.csv, curve.csv, by_group.csv), then writes the
 # results tables (table3_main.md, table4_groups.md) and report/figs/learning_curve.{png,svg}.

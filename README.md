@@ -31,7 +31,7 @@ make smoke
 
 `make smoke` runs the linter, the tests, the test-set hash check and the scorer on a five-row fixture. It should end with a small table and no errors. If you have no `make` (Windows), run the commands inside it one by one; they are in the `Makefile`.
 
-Only Dhruv installs the model libraries now: `uv pip install -e ".[dev,llm]"`. Kshitij adds them when the demo starts loading an adapter. Nobody else needs them. They are large, and only `src/prereq/llm/` and the demo import them.
+Only the LLM runs need the model libraries: `uv pip install -e ".[dev,llm]"`. Nobody else needs them. They are large, and only `src/prereq/llm/` imports them; the demo reads saved predictions and loads no model.
 
 ## Working in the repo
 
@@ -53,8 +53,11 @@ Only Dhruv installs the model libraries now: `uv pip install -e ".[dev,llm]"`. K
 | `make fmt` | `ruff format .`. |
 | `make check-splits` | Fails if the test ids in `data/gold/splits.json` no longer match their hash. |
 | `make eval` | Scores every file in `experiments/preds/` on the test split with 500 random transcripts per sentence. Writes `runs.csv`, `curve.csv`, `by_group.csv`, `table3_main.md` and `table4_groups.md` to `experiments/results/`, and `learning_curve.png` and `.svg` to `report/figs/`. Skips itself until `gold_v1.jsonl` exists. |
-| `make data`, `baseline`, `llm`, `demo` | Placeholders. Each owner wires theirs up when the module lands. |
-| `make all` | Runs `data`, `baseline`, `llm` and then `eval`. The first three are placeholders, so today it is the same as `make eval`. |
+| `make data` | Rebuilds `courses.jsonl`, the sentence files and `splits.json` from the raw pages (Drive folder, `data/raw/catalog/`). Same pages, same splits. |
+| `make baseline` | Writes the rule parser's dev and test predictions for `rules_v1` and `rules_v2` to `experiments/preds/`. |
+| `make llm` | Writes the few-shot dev and test predictions with the main model. Needs the `llm` extra; LoRA runs are in `docs/run_matrix.md`. |
+| `make demo` | Opens the demo (`docs/demo.md`). |
+| `make all` | Runs `data`, `baseline`, `llm` and then `eval`. |
 
 ## Layout
 
